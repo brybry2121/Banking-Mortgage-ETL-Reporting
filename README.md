@@ -56,11 +56,14 @@ SQL Server OLTP + Excel + XML -> SSIS Pipelines -> Staging (45 rows) -> Validati
 2. Place `SAMPLEXML.xml` and the Excel source file in your configured source paths, and ensure `/output/errors/` exists.
 3. Open the solution in Visual Studio (SSDT) and update the OLE DB, Excel, and XML connection strings/paths to match your server and local folders.
 4. Run the SSIS packages in this order:
-   - Package 1: `Load_Stage_OLTP_Data.dtsx` (OLTP staging load)
-   - Package 2: Excel & XML staging loads (`Stage_Load_Excel_Source` and `Stage_Load_XML_Data`)
-   - Package 3: Consolidation, de-duplication, 6-rule validation (`Final_OLAP_Master`), error CSV output to `/output/errors/`, and `Mortgage_OLAP` warehouse load
- **Note for Recruiters and Hiring Managers:** This README includes a curated selection of screenshots highlighting the most important stages of the project. The complete implementation was documented across 156 screenshots and 113+ development steps, covering SQL Server database design, SSIS ETL development, multi-source data integration, business-rule validation, error handling, data warehouse modeling, SSRS reporting, and production automation. The screenshots below provide a concise end-to-end view of the solution while showcasing the key technical deliverables and business outcomes achieved throughout the project.
+  - Package 1: `Load_Stage_OLTP_Data.dtsx` (OLTP staging load)
+  - Package 2: Excel & XML staging loads (`Stage_Load_Excel_Source` and `Stage_Load_XML_Data`)
+  - Package 3: Consolidation, de-duplication, 6-rule validation (`Final_OLAP_Master`), error CSV output to `/output/errors/`, and `Mortgage_OLAP` warehouse load
+
 ## Screenshots
+
+> **Note for Recruiters and Hiring Managers:** This README includes a curated selection of screenshots highlighting the most important stages of the project. The complete implementation was documented across 156 screenshots and 113+ development steps, covering SQL Server database design, SSIS ETL development, multi-source data integration, business-rule validation, error handling, data warehouse modeling, SSRS reporting, and production automation. The screenshots below provide a concise end-to-end view of the solution while showcasing the key technical deliverables and business outcomes achieved throughout the project. For the full project walkthrough and live demo, see my project post on [LinkedIn](https://www.linkedin.com/in/birhanubizuwork) and the live project link deployed on Vercel (`https://your-vercel-project-link.vercel.app`).
+
 ### Step 13 - Source Tables with Sample Data
 Verification of the normalized OLTP source tables (`Borrower_Details`, `Financial_Details`, `Loan_Details`, and `Property_Details`) populated with sample mortgage records in SQL Server.
 ![Source Tables with Sample Data](Downloads/bank_mortgage-main%20(4)/bank_mortgage-main/images/banking-step013.png)
@@ -146,7 +149,6 @@ Preview or structure view of `Fact_Mortgage_Applications` holding measures and d
 #### Step 141 - Loans by Age Group SSRS Chart
 SSRS chart breaking down mortgage loan distribution by borrower age group.
 ![Loans by Age Group SSRS Chart](Downloads/bank_mortgage-main%20(4)/bank_mortgage-main/images/banking-step141.png)
-![SSIS Data Flow](images/ssis-flow.png)
 
 ## Author
 Birhanu Bizuwork
