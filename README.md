@@ -62,7 +62,7 @@ SQL Server OLTP + Excel + XML -> SSIS Pipelines -> Staging (45 rows) -> Validati
 
 ## Screenshots
 
-> **Note for Recruiters and Hiring Managers:** This README includes a curated selection of screenshots highlighting the most important stages of the project. The complete implementation was documented across 156 screenshots and 113+ development steps, covering SQL Server database design, SSIS ETL development, multi-source data integration, business-rule validation, error handling, data warehouse modeling, SSRS reporting, and production automation. The screenshots below provide a concise end-to-end view of the solution while showcasing the key technical deliverables and business outcomes achieved throughout the project. For the full project walkthrough and live demo, see my project post on [LinkedIn](https://www.linkedin.com/in/birhanubizuwork) and my live project link on Vercel (`https://your-vercel-project-link.vercel.app`).
+> **Note for Recruiters and Hiring Managers:** This README includes a curated selection of screenshots highlighting the most important stages of the project. The complete implementation was documented across 156 screenshots and 113+ development steps, covering SQL Server database design, SSIS ETL development, multi-source data integration, business-rule validation, error handling, data warehouse modeling, SSRS reporting, and production automation. The screenshots below provide a concise end-to-end view of the solution while showcasing the key technical deliverables and business outcomes achieved throughout the project. For the full project walkthrough, see my project post on LinkedIn: https://lnkd.in/gYb_axyE
 
 ✅ Integrated mortgage applications from 3 independent source systems
 
