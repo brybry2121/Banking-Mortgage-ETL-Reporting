@@ -64,6 +64,20 @@ SQL Server OLTP + Excel + XML -> SSIS Pipelines -> Staging (45 rows) -> Validati
 
 > **Note for Recruiters and Hiring Managers:** This README includes a curated selection of screenshots highlighting the most important stages of the project. The complete implementation was documented across 156 screenshots and 113+ development steps, covering SQL Server database design, SSIS ETL development, multi-source data integration, business-rule validation, error handling, data warehouse modeling, SSRS reporting, and production automation. The screenshots below provide a concise end-to-end view of the solution while showcasing the key technical deliverables and business outcomes achieved throughout the project. For the full project walkthrough and live demo, see my project post on [LinkedIn](https://www.linkedin.com/in/birhanubizuwork) and my live project link on Vercel (`https://your-vercel-project-link.vercel.app`).
 
+✅ Integrated mortgage applications from 3 independent source systems
+
+✅ Consolidated 45 records into a unified mortgage data model
+
+✅ Achieved 97.8% data quality through automated validation
+
+✅ Implemented duplicate prevention using business keys
+
+✅ Built a dimensional data warehouse using Star Schema design
+
+✅ Delivered SSRS reports and analytics dashboards
+
+✅ Automated ETL orchestration and error notification workflow
+
 ### Step 13 - Source Tables with Sample Data
 Verification of the normalized OLTP source tables (`Borrower_Details`, `Financial_Details`, `Loan_Details`, and `Property_Details`) populated with sample mortgage records in SQL Server.
 ![Source Tables with Sample Data](Downloads/bank_mortgage-main%20(4)/bank_mortgage-main/images/banking-step013.png)
@@ -124,7 +138,7 @@ Dimensional warehouse layout in `Mortgage_OLAP` showing `Fact_Mortgage_Applicati
 Interactive SSRS report displaying mortgage analytics with filters and risk indicators.
 ![Final Interactive SSRS Report](Downloads/bank_mortgage-main%20(4)/bank_mortgage-main/images/banking-step151.png)
 
-### Nice-to-Have Additions
+## Additional Data Warehouse & Reporting Screenshots
 
 #### Step 003 - Database Creation
 Creation of the `Mortgage` database in SQL Server via SSMS.
