@@ -1,0 +1,273 @@
+/* Global Styles */
+body {
+    font-family: Arial, sans-serif;
+    margin: 0;
+    padding: 0;
+    background-color: #f8f9fa; /* Soft background for clean design */
+    color: #333;
+    line-height: 1.6;
+}
+h2{
+    color: #0078d7; /* Consistent blue theme for headings */
+    margin-bottom: 15px;
+    font-size: 2rem; /* Slightly larger for better visibility */
+    text-transform: uppercase;
+    letter-spacing: 1px; /* Adds subtle spacing to text */
+}
+header {
+    background-color: #0078d7; /* Vibrant blue theme */
+    color: white;
+    padding: 20px;
+    text-align: center;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+    border-bottom: 3px solid #005bb5; /* Adds a bold frame below header */
+}
+
+header h1 {
+    font-size: 2.4rem;
+    margin: 5;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    border: 2px solid white; /* Adds a bold frame around title */
+    padding: 10px;
+    display: inline-block; /* Inline-block makes title stand out */
+    border-radius: 6px; /* Smooth corners for modern design */
+}
+
+header p {
+    font-size: 18px;
+    margin-top: 10px;
+    
+}
+
+/* Dashboard Layout */
+.dashboard {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-evenly;
+    padding: 20px;
+    gap: 20px;
+}
+
+.project-column {
+    width: 30%;
+    text-align: center;
+    background: #ffffff;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15); /* Soft shadow for visual depth */
+    border-radius: 12px;
+    padding: 20px;
+    border: 2px solid #0078d7; /* Bold blue borders for card frames */
+    transition: transform 0.3s, box-shadow 0.3s;
+}
+
+.project-column:hover {
+    transform: translateY(-5px); /* Subtle lift effect on hover */
+    box-shadow: 0 6px 12px rgba(0, 0, 0, 0.2); /* Amplifies shadow on hover */
+}
+
+.project-column h2 {
+    font-size: 1.8rem;
+    color: #0078d7; /* Matches dashboard theme */
+    margin-bottom: 10px;
+    text-transform: uppercase;
+    letter-spacing: 1px; /* Adds subtle spacing to text */
+    border-bottom: 2px solid #005bb5; /* Thin underline for emphasis */
+}
+
+.project-column p {
+    font-size: 1rem;
+    color: #555;
+    margin-bottom: 20px;
+    text-align: justify;
+}
+
+.project-column img {
+    display: block;
+    max-width: 90%; /* Aligns images within card */
+    height: auto;
+    margin: 15px auto;
+    border-radius: 8px; /* Rounded corners for visual appeal */
+    border: 2px solid #dddddd; /* Neutral border to frame images */
+}
+
+.project-column a {
+    display: inline-block;
+    padding: 12px 20px;
+    background-color: #0078d7;
+    color: white;
+    text-decoration: none;
+    font-size: 14px;
+    border-radius: 6px;
+    margin-top: 15px;
+    font-weight: bold;
+    transition: background-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.project-column a:hover {
+    background-color: #005bb5; /* Darker blue on hover */
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2); /* Adds subtle hover effect */
+}
+
+/* Tutorial Section */
+.tutorial-section {
+    background-color: #ffffff;
+    border-radius: 10px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+    margin-bottom: 30px;
+    padding: 25px;
+    border: 2px solid #0078d7; /* Adds bold modern frame */
+}
+
+.tutorial-section h2 {
+    color: #0078d7; /* Consistent color with dashboard theme */
+    margin-bottom: 20px;
+    font-size: 2rem; /* Slightly larger text for titles */
+    text-transform: uppercase;
+    letter-spacing: 1px; /* Enhances modern design */
+    border: 2px solid #005bb5; /* Adds direct styling to title container */
+    padding: 10px;
+    display: inline-block;
+    border-radius: 6px; /* Smooth corners for better visual hierarchy */
+}
+
+.tutorial-section p {
+    text-align: justify;
+    margin-bottom: 20px;
+    font-size: 1rem;
+    font-weight: 400; /* Standard weight for readability */
+}
+
+.tutorial-section ul {
+    padding-left: 25px;
+    margin-bottom: 20px;
+}
+
+.tutorial-section li {
+    list-style-type: circle;
+    margin-bottom: 10px;
+    font-size: 1rem;
+}
+
+/* Screenshot Styling */
+.tutorial-section img {
+    display: block;
+    max-width: 100%;
+    margin: 20px auto;
+    border: 2px solid #0078d7; /* Highlight with bold blue border */
+    border-radius: 8px; /* Smooth corners for modern look */
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15); /* Subtle shadow effect */
+}
+
+/* Footer Styling */
+footer {
+    background-color: #0078d7;
+    color: white;
+    padding: 20px;
+    text-align: center;
+    border-top: 3px solid white;
+    box-shadow: 0 -4px 6px rgba(0, 0, 0, 0.2);
+}
+
+footer p {
+    margin: 0;
+    font-size: 16px;
+}
+
+footer button {
+    padding: 14px 30px;
+    color: white;
+    background-color: #005bb5;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    text-transform: uppercase;
+    font-size: 14px;
+    font-weight: bold;
+    transition: background-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+footer button:hover {
+    background-color: #003f88; /* Darker blue on hover */
+    box-shadow: 0 3px 6px rgba(0, 0, 0, 0.2); /* Adds hover shadow */
+}
+
+.content-section {
+    margin: 20px auto;
+    padding: 25px;
+    background-color: #ffffff;
+    border-radius: 12px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.15);
+    border: 2px solid #0078d7; /* Adds blue border frame */
+    line-height: 1.8; /* Improves readability */
+}
+
+.content-section p {
+    text-align: justify;
+    font-size: 1rem;
+}
+
+    a {
+        color: #1a73e8;
+        font-weight: bold;
+        text-decoration: none;
+    }
+    a:hover {
+        color: #035efc;
+        text-decoration: underline;
+    }
+    .intro-paragraph {
+    text-align: left; /* Keep the text aligned to the left */
+    text-indent: 20px; /* Add indentation to the first line */
+    padding: 0 20px; /* Add padding to the left and right */
+    margin: 15px auto; /* Adjust margin for spacing around the paragraph */
+    max-width: 1200px; /* Constrain the width for better readability */
+    font-size: 1.1rem; /* Slightly increase font size */
+    line-height: 1.8; /* Improve text readability */
+    color: #333; /* Ensure the text color matches the theme */
+}
+/* Employee File Section */
+#employee-file-access {
+    background-color: #f8f9fa; /* Matches the page background for uniformity */
+    padding: 20px;
+    margin: 25px auto;
+    max-width: 800px; /* Keep the section width controlled for readability */
+    border-radius: 12px; /* Smooth corners for a modern look */
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15); /* Soft shadow for visual depth */
+    border: 2px solid #0078D7; /* Blue border reinforcing theme */
+}
+
+#employee-file-access h2 {
+    font-size: 1.8rem;
+    color: #005bb5; /* Slightly darker blue for better readability */
+    text-transform: uppercase;
+    text-align: center; /* Centers the heading for balance */
+    margin-bottom: 15px;
+}
+
+#employee-file-access p {
+    font-size: 1rem;
+    color: #333;
+    text-align: center; /* Centers the introductory text */
+    line-height: 1.6;
+    margin-bottom: 15px;
+}
+
+#employee-file-access a {
+    display: inline-block;
+    text-align: center;
+    background-color: #0078d7; /* Consistent vibrant blue */
+    color: white;
+    text-decoration: none; /* Removes default underline */
+    font-size: 1rem; /* Moderate size for readability */
+    font-weight: bold;
+    padding: 10px 20px;
+    border-radius: 8px; /* Smooth corners for button look */
+    margin-top: 10px;
+    border: 2px solid #005bb5;
+    transition: background-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+#employee-file-access a:hover {
+    background-color: #005bb5; /* Darker shade of blue for hover effect */
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2); /* Subtle hover shadow */
+}

@@ -1,0 +1,1854 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Excel to SQL Server</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="index.html"></script>
+</head>
+<body>
+<header>
+  <h1>Step-by-Step Data Engineering ETL Banking Mortgage Project</h1>
+</header>
+<main>
+<h2><span style="color: blue;"><strong>Project Overview and Detailed Steps</strong></span></h2>
+<p class="intro-paragraph"> This Banking Mortgage ETL project focuses on consolidating 1003 mortgage loan applications sourced from diverse platforms into a unified Loan Application Database. The objective is to establish an end-to-end ETL solution that validates, processes, and prepares data for informed business decisions. This initiative serves to streamline workflows for loan officers and enhance reporting via a robust Data Warehouse.<br>
+ <div class="content-section">
+      <section id="folder-access">
+    <h2>Shared Files</h2>
+    <p>Click the link below to view and download shared files for practice:</p>
+    <a href="https://1drv.ms/f/c/32b2ab396b8fb977/IgCvNLdfKVzwRaHccxMdBJ84Ab4ccQQzQD_nHkiZ04QM-gw?e=fWRK92" target="_blank">
+        Open Shared Folder
+    </a>
+</section>
+
+ 
+<span style="color: rgb(250, 0, 250);"><strong># Project Overview</strong></span><br>
+
+RMG Loan Management streamlines mortgage processing by accepting applications through three primary channels:<br>
+
+- <span style="color: rgb(250, 0, 250);"><strong>Online Applications</strong></span>: Customers easily submit their mortgage information via RMG’s secure website, ensuring privacy and convenience.<br>
+- <span style="color: rgb(250, 0, 250);"><strong>Email and Fax Submissions</strong></span>: Borrowers forward completed Fannie Mae application forms to RMG. Dedicated loan officers efficiently transcribe these forms into Excel spreadsheets for digital processing.<br>
+- <span style="color: rgb(250, 0, 250);"><strong>Zillow Marketplace</strong></span>: Real-time mortgage applications are delivered directly to RMG in XML format from Zillow’s online platform, enabling instant integration.<br>
+
+Our sophisticated ETL pipeline powers data management by automating key tasks:<br>
+
+- <span style="color: rgb(250, 0, 250);"><strong>Consolidation</strong></span>: Aggregates data from the OLTP database, Excel spreadsheets stored on FTP, and XML files from Zillow to create a unified dataset.<br>
+- <span style="color: rgb(250, 0, 250);"><strong>Validation</strong></span>: Rigorously checks all submissions for completeness and correct formatting, ensuring data integrity across channels.<br>
+- <span style="color: rgb(250, 0, 250);"><strong>Error Notifications</strong></span>: Proactively alerts loan officers to errors or omissions in applications, facilitating rapid correction and revalidation.<br>
+- <span style="color: rgb(250, 0, 250);"><strong>Decision Support</strong></span>: Enables loan officers to quickly approve or reject mortgage applications based on accurate, validated information.<br>
+- <span style="color: rgb(250, 0, 250);"><strong>Reporting Integration</strong></span>: Seamlessly incorporates both approved and rejected loan decisions into the Data Warehouse, supporting robust business intelligence and executive reporting.<br>
+<span style="color: rgb(2, 0, 250);"><strong></strong> Input Data Formats</strong></span><br>
+
+Mortgage applications arrive in various structured formats:<br>
+
+-<span style="color: rgb(250, 0, 250);"><strong>Online Submissions</strong></span>: Data entered via the Secure Loan Docs form on RMG’s website is cleaned and stored in OLTP tables, capturing borrower details, financial information, property specifics, and loan data.<br>
+- <span style="color: rgb(250, 0, 250);"><strong>Email/Fax Applications</strong></span>: Borrowers complete Fannie Mae forms, which are manually entered by loan officers into Excel spreadsheets, then uploaded daily to FTP servers for automated processing.<br>
+- <span style="color: rgb(250, 0, 250);"><strong>Zillow XML Applications</strong></span>: Each mortgage application submitted through Zillow’s marketplace is formatted as a single XML file and saved to designated FTP directories.<br>
+
+<span style="color: rgb(2, 0, 250);"><strong></strong>Core Data Sources</strong></span><br>
+
+- <span style="color: rgb(250, 0, 250);"><strong>SQL Server OLTP Database</strong></span>: Holds the structured records from online mortgage applications.<br>
+- <span style="color: rgb(250, 0, 250);"><strong>FTP-Hosted Excel Files</strong></span>: Contains daily entries of manual spreadsheet submissions from email and fax channels.<br>
+- <span style="color: rgb(250, 0, 250);"><strong>Zillow Marketplace XML</strong></span>: Each XML file represents a real-time mortgage application, promptly transferred and queued in FTP storage.<br>
+---
+
+This end-to-end automation reduces manual workloads, enhances data quality, and speeds up application processing, delivering a seamless experience for customers and loan officers alike.</p>
+    <div class="content-section">
+  <section>
+    <h2> Introduction of project Scenarios and Workflow</h2>
+     <p><span style="color: rgb(2, 0, 250);"><strong>Project Scenarios Overview</strong></span></p>
+
+<span style="color: rgb(250, 0, 250);"><strong> SCENARIO 1 OLTP Multi-Table Consolidation to Staging </strong></span>
+Business Context: Online mortgage applications captured in normalized OLTP database, consolidated into single staging table.<br>
+
+<span style="color: rgb(2, 0, 250);"><strong>Implementation Steps:</strong></span><br>
+
+1. <strong>Database:</strong> CREATE DATABASE Mortgage<br>
+
+2. <strong>4 Source Tables:</strong> Borrower_Details, Financial_Details, Loan_Details, Property_Details<br>
+
+3. <strong>Sample Data:</strong> ≥7 records per table inserted via SSMS<br>
+
+4. <strong>SSIS Package:</strong> Load_Stage_OLTP_Data.dtsx<br>
+
+5. <strong>Data Flow:</strong><br>
+
+text<br>
+4x OLE DB Sources → 4x Sort(SSN/Property_ID) → 3x Merge Joins → OLE DB Destination<br>
+6. <strong>Output:</strong> Stage-OLTP_Data_Load table with 7 consolidated rows<br>
+
+<span style="color: rgb(250, 0, 250);"><strong><span>SCENARIO 2: Excel File Direct Load</strong></span>
+Business Context: Manual Excel entries from loan officers loaded to staging.
+
+<span style="color: rgb(2, 0, 250);"><strong>Implementation Steps:</strong></span><br>
+
+1. <strong>Control Flow:</strong> Stage_Load_Excel_Source Data Flow Task<br>
+
+2. <strong>Data Flow:</strong> Excel Source → Data Conversion → OLE DB Destination<br>
+
+3. <strong>Source:</strong> Excel file with borrower/loan data<br>
+
+4. <strong>Output:</strong> mortgage-staging table with 37 rows<br>
+
+<span style="color: rgb(250, 0, 250);"><strong>SCENARIO 3: XML File Parsing</strong></span>
+Business Context: Zillow XML files processed into staging table.<br>
+
+<span style="color: rgb(2, 0, 250);"><strong>Implementation Steps:</strong></span><br>
+
+1. <strong>Control Flow:</strong> Stage_Load_XML_Data Data Flow Task<br>
+
+2. <strong>Data Flow:</strong> XML Source → Data Conversion → OLE DB Destination<br>
+
+3. <strong>Source:</strong> SAMPLEXML.xml file<br>
+
+4. <strong>Output:</strong> Stage_XML_Data_Load table with 1 row<br>
+
+<span style="color: rgb(250, 0, 250);"><strong>SCENARIO 4: Staging Table Preparation</strong></span>
+
+Business Context: Clean staging tables before each ETL run.<br>
+
+<span style="color: rgb(2, 0, 250);"><strong>Implementation Steps:</strong></span><br>
+
+1. <strong>Control Flow:</strong> TRUNCATE_THE_STAGING Execute SQL Task<br>
+
+2. <strong>SQL:</strong><br>
+
+sql<br>
+TRUNCATE TABLE [dbo].[mortgage-staging];<br>
+TRUNCATE TABLE [dbo].[Stage-OLTP_Data_Load];<br>
+TRUNCATE TABLE [dbo].[Stage_XML_Data_Load];<br>
+
+<span style="color: rgb(250, 0, 250);"><strong>SCENARIO 5: Multi-Source UNION ALL Consolidation</strong></span>
+Business Context: Combine all 3 staging sources into unified stream.
+
+<span style="color: rgb(2, 0, 250);"><strong>Implementation Steps:</strong></span><br>
+
+1.<strong>Control Flow Sequence:</strong><br>
+
+text<br>
+TRUNCATE → OLTP Load → Excel Load → XML Load<br>
+2.<strong>Data Flow:</strong><br>
+
+text<br>
+3x OLE DB Sources → UNION_ALL_TheThree_Staging (45 rows total)<br>
+2.<strong>Column Mapping:</strong> Manual alignment of OLTP/Excel/XML schemas
+
+<br>
+
+<span style="color: rgb(250, 0, 250);"><strong></strong>SCENARIO 6: Key-Based De-duplication</strong></span>
+Business Context: Ensure 1 row per Loan_ID + Borrower_SSN.<br>
+
+<span style="color: rgb(2, 0, 250);"><strong>Implementation Steps:</strong></span><br>
+
+1. <strong>Sort Transformation:</strong> After UNION ALL<br>
+
+2. <strong>Configuration:</strong><br>
+
+Sort keys: Loan_ID (Asc), Borrower_SSN (Asc)
+
+✅ "Remove rows with duplicate sort values"<br>
+
+3. <strong>Result:</strong> Only unique business keys proceed
+
+<br>
+
+<span style="color: rgb(250, 0, 250);"><strong></strong>SCENARIO 7: Data Cleansing & Standardization</strong></span>
+Business Context: Remove junk data, standardize formats.<br>
+
+<span style="color: rgb(2, 0, 250);"><strong>Implementation Steps:</strong></span><br>
+
+1. <strong>Derived Column:</strong> Clean phone numbers, addresses, codes<br>
+
+2. <strong>Expressions:</strong> Remove dashes, trim spaces, standardize strings<br>
+
+3. <strong>Data Conversion:</strong> Align data types to SQL Server schema<br>
+
+
+
+<br>
+
+<span style="color: rgb(250, 0, 250);"><strong></strong>SCENARIO 8: 6-Rule Business Validation</strong></span>
+Business Context: Enforce data quality via conditional routing.<br>
+
+<span style="color: rgb(2, 0, 250);"><strong>Implementation Steps:</strong></span><br>
+
+text<br>
+<span style="color: rgb(104, 250, 0);"><strong>Conditional Split → 7 Outputs:</strong></span><br>
+├── Clean Data (44 rows) → Final_OLAP_Master<br>
+├── Bad_data.csv (Required fields NULL)<br>
+├── Invalid_ZIP.csv (Not 5 digits)<br>
+├── Invalid_SSN.csv (Not 9 chars)<br>
+├── Invalid_cellPhone.csv (Not 10 digits)<br>
+├── Invalid_HomePhone.csv (Not 10 digits)<br>
+└── Invalid_AgentPhone.csv (Not 10 digits)<br>
+<span style="color: rgb(104, 250, 0);"><strong>6 Validation Rules:</strong></span><br>
+
+1. <strong>Required:</strong> Name, Email, Phone, Zip, SSN ≠ NULL<br>
+
+2. <strong>Home Phone:</strong> Exactly 10 digits<br>
+
+3. <strong>Cell Phone:</strong> Exactly 10 digits<br>
+
+4. <strong>Agent Phone:</strong> Exactly 10 digits<br>
+
+5. <strong>ZIP:</strong> Exactly 5 digits<br>
+
+6. <strong>SSN:</strong> Exactly 9 characters<br>
+<span style="color: rgb(104, 250, 0);"><strong>COMPLETE ETL PIPELINE (Reader's Flow Diagram)</strong></span><br>
+TRUNCATE_THE_STAGING<br>
+    ↓
+[Stage-OLTP:7] [mortgage-staging:37] [Stage_XML:1]<br>
+         ↓                               
+    UNION_ALL_TheThree_Staging (45 rows)<br>
+              ↓
+    SORT(Loan_ID+Borrower_SSN, Remove Duplicates)<br>
+              ↓
+    Derived Column (Clean Junk Data)<br>
+              ↓
+    Data Conversion (SQL Types)<br>
+              ↓
+    Conditional Split (6 Rules)<br>
+     ↓              ↓
+[Clean:44]   [Errors:1 → 6 Flat Files]<br>
+     ↓
+Final_OLAP_Master (Mortgage_OLAP DB)<br>
+<span style="color: rgb(104, 250, 0);"><strong>BUSINESS VALIDATION RESULTS</strong></span><br>
+Input:  45 rows (7+37+1)<br>
+Clean:  44 rows (97.8% success rate)<br>
+Errors: 1 row (2.2% rejection rate)<br>
+
+<span style="color: rgb(250, 0, 250);"><strong></strong>SCENARIO 9: Data Warehouse Star Schema</strong></span>
+Database: Mortgage_OLAP (Separate from staging)<br>
+<span style="color: rgb(104, 250, 0);"><strong>DIMENSIONS:</strong></span></section><br>
+
+text<br>
+Dim_Date (LoadDate, ApplicationDate, Month, Quarter, Year)<br>
+Dim_Borrower (Borrower_SSN, FirstName, LastName, Email, Phone, City, State)<br>
+Dim_Loan (Loan_ID, LoanAmount, Purpose, Referral, CreditCardAuth)<br>
+Dim_Property (Property_ID, Address, City, State, Zip, AgentName, AgentPhone)<br>
+Dim_Source (Source_System: 'OLTP', 'Excel', 'XML')<br>
+Dim_Status (ValidationStatus: 'Clean', 'Error_ZIP', 'Error_SSN', etc.)<br>
+<span style="color: rgb(104, 250, 0);"><strong>FACT TABLE:</strong></span><br>
+
+text<br>
+<strong>Fact_Mortgage_Applications</strong><br>
+- DateKey, BorrowerKey, LoanKey, PropertyKey, SourceKey, StatusKey<br>
+- MonthlyIncome, Bonuses, Commission, OtherIncome<br>
+- Checking, Savings, RetirementFund, MutualFund<br>
+- YearsAtThisAddress, RecordCount=1<br>
+
+<span style="color: rgb(250, 0, 250);"><strong></strong>SCENARIO 10: ETL to Data Warehouse</strong></span><br>
+<span style="color: rgb(104, 250, 0);"><strong>Short Description:</strong></span><br>
+text<br>
+Final_OLAP_Master → Lookup Dimensions → Fact_Mortgage_Applications
+Error Files → Fact_Error_Log (ErrorType, ErrorCount, FixDate)<br>
+
+<span style="color: rgb(250, 0, 250);"><strong></strong>SCENARIO 11: SSRS Reporting Package</strong></span>
+<span style="color: rgb(104, 250, 0);"><strong>Reports:</strong></span><br>
+
+<span style="color: rgb(15, 164, 105);"><strong>Application Pipeline Dashboard</strong></span><br>
+
+Daily loads by source (OLTP/Excel/XML)<br>
+
+Clean vs Error rates (97.8% target)<br>
+
+Top 5 error types<br>
+
+<span style="color: rgb(15, 164, 105);"><strong>Loan Officer Performance </strong></span><br>
+
+Applications per officer (RealEstateAgentName)<br>
+
+Error rates by officer<br>
+
+Average MonthlyIncome by officer<br>
+
+<span style="color: rgb(15, 164, 105);"><strong>Data Quality Trends</strong></span><br>
+
+Error trends over time<br>
+
+Most common validation failures<br>
+
+ZIP/Phone/SSN format compliance<br>
+
+<span style="color: rgb(15, 164, 105);"><strong>HMDA Compliance Report</strong></span><br>
+
+Borrower demographics (Sex, Ethnicity, Race)
+
+Loan purpose/distribution<br>
+
+Property census tract aggregation<br>
+
+<span style="color: rgb(250, 0, 250);"><strong></strong>SCENARIO 12: Production Features</strong></span><br>
+text<br>
+✅ Daily Execute SQL Job (TRUNCATE → Load → Validate → Warehouse)<br>
+✅ Send Mail Task (Error summaries to loan officers)<br>
+✅ Power BI Dashboard (Real-time pipeline monitoring)<br>
+✅ MERGE Upsert (Incremental updates, no full reloads)<br>
+
+<span style="color: rgb(104, 250, 0);"><strong>BUSINESS VALUE DELIVERED</strong></strong></span><br>
+✅ 97.8% Data Quality (44/45 clean records)<br>
+✅ Zero Duplicates (Sort + business key enforcement)<br>
+✅ 6 Specific Error Types isolated for correction<br>
+✅ Production ETL Pattern (Truncate → Load → Validate)<br>
+✅ Data Warehouse Ready (44 clean rows for dimensional modeling)<br>
+
+NEXT: Build Star Schema (5 Dimensions + 1 Fact) → SSRS Reports → Email Alerts
+
+<br>
+
+Risk scores and drill-down analytics help identify potentially risky loans.<br> <span style="color: rgb(2, 0, 250);"><strong>Conclusion</strong></span><br>
+These scenarios collectively define the end-to-end workflow for capturing, integrating, validating, processing, and reporting mortgage application data. The structured approach supports business intelligence, compliance, and future growth, ensuring RMG’s operations remain efficient and high-quality at every stage.
+
+This project will be released <span style="color: rgb(0, 300, 250);"><strong>phase by phase, one by one in an orderly manner</strong></span>. The first phase release will cover Scenarios 1, 2, and 3—all data loading processes from online, Excel, and XML sources. Once the data is consistently loaded, the following phases will progressively implement staging, validation, error handling, data warehousing, and finally comprehensive BI reporting. By moving carefully through each major infrastructure engineering phase, I will thoroughly learn and solidly implement each component before progressing to the next. This methodical approach ensures robust, scalable results, continual learning, and a resilient solution that fully aligns with RMG’s business objectives.</p>
+   
+  </section>
+</div>
+  <div class="content-section">
+  <section>
+    <h2>Step 1: Scenario 1, Beginning  OLTP Data Flow</h2>
+     <p>The first phase focuses on capturing online mortgage applications submitted through RMG’s secure web form. These submissions are stored in an OLTP (Online Transaction Processing) database comprising the following structured tables:<br>
+
+<span style="color: rgb(250, 0, 250);"><strong><em>Borrower_Details:</em></strong></span> Captures borrower-related information.<br>
+<span style="color: rgb(250, 0, 250);"><strong><em></em>Financial_Details:</em></strong></span> Contains financial records like income and assets.<br>
+<span style="color: rgb(250, 0, 250);"><strong><em>Loan_Details:</em></strong></span> Stores loan-specific information, including amounts and co-borrower details.<br>
+<span style="color: rgb(250, 0, 250);"><strong><em>Property_Details:</em></strong></span> Includes property usage, location, and real estate agent details.</p>
+   
+  </section>
+</div>
+   <div class="content-section">
+  <section>
+    <h2>Step 2: Scenario 1, Creating OLTP Database and Structured Tables in to SSMS</h2>
+     <p>The second step involves setting up the SQL Server Database named Mortgage and configuring the required structured tables: <span style="color: rgb(250, 0, 250);"><strong><em>Borrower_Details, Financial_Details, Loan_Details, and Property_Details.</em></strong></span> These tables will store detailed information for online mortgage applications.
+
+This step ensures the groundwork for storing and organizing data efficiently, making it ready for extraction during the ETL pipeline. Below are the key tasks for this step:
+
+Create the Mortgage database.
+Define the schema of the tables mentioned above with appropriate fields.
+Populate the tables with sample data for testing and validation.</p>
+
+  </section>
+</div>
+<div class="content-section">
+  <section>
+    <h2>Step 3: Scenario 1, CREATING DATABASE IN SQL SERVER</h2>
+     <p>In this step, the Mortgage database is created using SQL Server Management Studio (SSMS) with the command:
+
+SQL
+<span style="color: rgb(250, 0, 250);"><strong><em>CREATE DATABASE Mortgage;</em></strong></span>
+This database serves as the foundation for storing the structured tables (Borrower_Details, Financial_Details, Loan_Details, Property_Details) that will house the mortgage data submitted online.
+
+
+</p>
+  <img src="images/banking-step003.png" alt="Step 3 Screenshot">
+  </section>
+</div>
+<div class="content-section">
+  <section>
+    <h2>Step 4: Scenario 1, Creating Structured Tables in the Mortgage Database in to SSMS</h2>
+     <p>After creating the Mortgage database, the next step is to define and create structured tables to store mortgage data. These tables will organize the information submitted through RMG’s online form, such as borrower details, financial information, loan specifics, and property attributes.
+
+Tasks in this Step:
+Define table schemas for the following:
+Borrower_Details: Stores borrower-related information (e.g., name, SSN, contact details).
+Financial_Details: Includes financial records (e.g., monthly income, savings).
+Loan_Details: Contains loan-specific data (e.g., loan amount, referral).
+Property_Details: Captures property-related information (e.g., location, real estate agent details).
+Create the tables in SQL Server Management Studio (SSMS) using SQL commands.
+</p>
+   <img src="images/banking-step004.png" alt="Step 4 Screenshot">
+</div>
+<div class="content-section">
+  <section>
+    <h2>Step 5: Scenario 1, Creating the Financial_Details Table in to SSMS</h2>
+     <p>After creating the Borrower_Details table, the next step is to define and create the Financial_Details table, which stores income and asset-related information for each borrower. This table includes fields for monthly income, bonuses, savings, and other financial attributes.</p>
+    <img src="images/banking-step005.png" alt="Step 5 Screenshot">
+  </section>
+</div>
+<div class="content-section">
+  <section>
+    <h2>Step 6: Scenario 1, Creating the Loan_Details Table in to SSMS</h2>
+     <p>The next step creates the Loan_Details table, which stores details specific to the mortgage loan applications. This includes loan amount, purpose, referral information, and co-borrower details.</p>
+   <img src="images/banking-step006.png" alt="Step 6 Screenshot">
+  </section>
+</div>
+<div class="content-section">
+  <section>
+    <h2>Step 7: Scenario 1, Creating the Property_Details Table in to SSMS</h2>
+     <p>The next step involves creating the Property_Details table, which stores information related to the mortgage property. This includes data such as property location, usage type, and details of the real estate agent.</p>
+ <img src="images/banking-step007.png" alt="Step 7 Screenshot">
+  </section>
+</div>
+<div class="content-section">
+  <section>
+    <h2>Step 8: Scenario 1, Populating the Structured Tables with Sample Data</h2>
+     <p>After creating all the structured tables (Borrower_Details, Financial_Details, Loan_Details, Property_Details), the next step is to insert sample data into each table. At least 7 records per table must be added to simulate real-world mortgage applications and validate table relationships for testing the ETL pipeline.
+
+Key Tasks:<br>
+<span style="color: rgb(250, 0, 250);"><strong><em>Insert sample borrower details into Borrower_Details.</em></strong></span><br>
+<span style="color: rgb(250, 0, 250);"><strong><em>Add financial data into Financial_Details.</em></strong></span><br>
+<span style="color: rgb(250, 0, 250);"><strong><em>Input loan-related information into Loan_Details.</em></strong></span><br>
+<span style="color: rgb(250, 0, 250);"><strong><em>Include property details into Property_Details.</em></strong></span><br>
+These records are staged within the SQL Server database named Mortgage, which will serve as the SQL Server source for the ETL process.</p>
+  </section>
+</div>
+<div class="content-section">
+  <section>
+    <h2>Step 9: Scenario 1, Inserting Sample Data into Borrower_Details Table in to SSMS</h2>
+     <p>Based on the Borrower_Details table structure, at least 7 sample records are inserted using SQL commands in the Mortgage database. The inserted data includes fields such as SSN, name, email, contact details, marital status, address, and demographic information.</p>
+    <img src="images/banking-step009.png" alt="Step 9 Screenshot">
+  </section>
+</div>
+<div class="content-section">
+  <section>
+    <h2>Step 10: Scenario 1,Inserting Sample Data into Financial_Details Table in to SSMS</h2>
+     <p>Following the Borrower_Details table, the next step is to insert at least 7 records into the Financial_Details table. This data includes financial attributes such as income, bonuses, other income, rent/own status, and asset details.</p>
+   <img src="images/banking-step010.png" alt="Step 10 Screenshot">
+  </section>
+</div>
+<div class="content-section">
+  <section>
+    <h2>Step 11: Scenario 1, Inserting Sample Data into Loan_Details Table in to SSMS</h2>
+     <p>Following the Financial_Details table, the next step is to insert at least 7 records into the Loan_Details table. This data includes loan attributes such as loan amount, interest rate, loan term, and repayment details.</p>
+    <img src="images/banking-step011.png" alt="Step 11 Screenshot">
+  </section>
+</div>
+<div class="content-section">
+  <section>
+    <h2>Step 12: Scenario 1, Inserting Sample Data into Property_Details Table in to SSMS</h2>
+     <p>After populating the Loan_Details table, the next step is to insert at least 7 records into the Property_Details table. This data includes property attributes such as location, usage type, and real estate agent details.</p>
+    <img src="images/banking-step012.png" alt="Step 12 Screenshot">
+  </section>
+</div>
+<div class="content-section">
+  <section>
+    <h2>Step 13: Scenario 1, Staging OLTP Sample Data for Targeted Tables in SQL Server</h2>
+     <p>After inserting sample data into all targeted tables (Borrower_Details, Financial_Details, Loan_Details, and Property_Details), the data is successfully staged in the SQL Server Mortgage0 database. Staging organizes the data in its source form, preparing it for validation and extraction during the ETL pipeline.
+
+Key Steps:
+Staging the Data:
+
+Execute SELECT * commands for all targeted tables (Borrower_Details, Financial_Details, Loan_Details, Property_Details) to verify proper staging.
+Ensure data integrity by validating relationships between tables (e.g., SSN or Property_ID).
+
+</p>
+  <img src="images/banking-step013.png" alt="Step 13 Screenshot">
+  </section>
+</div>
+<div class="content-section">
+  <section>
+    <h2>Step 14: Scenario 1, Creating and Configuring SSIS Package for OLTP Staging</h2>
+     <p>In Visual Studio, to clearly organize the workflow for loading OLTP data, start by renaming the SSIS package in Solution Explorer to Load_Stage_OLTP_Data.dtsx to reflect its role. Next, in the Control Flow tab, add a Data Flow Task from the SSIS Toolbox and rename it to Load_Stage_OLTP_Data for easy identification. As part of this setup, create an OLTP staging table in the database to temporarily hold incoming mortgage application data; this staging layer supports data validation and transformation before final integration. By following these steps, you ensure your package and workflow are both transparent and manageable for ETL development, making it easy for team members and stakeholders to understand and maintain.<br>
+<span style="color: rgb(250, 0, 250);"><strong><em>Renaming the Package:</em></strong></span>
+
+Open the package file in Solution Explorer and rename it to Load_Stage_OLTP_Data.dtsx.
+This reflects its purpose: loading OLTP data from SQL Server.<br>
+<span style="color: rgb(250, 0, 250);"><strong><em>Adding a Data Flow Task:</em></strong></span>
+
+Navigate to the Control Flow tab.
+Drag a Data Flow Task into the workspace.<br>
+<span style="color: rgb(250, 0, 250);"><strong><em>Renaming the Data Flow Task:</em></strong></span>
+Right-click the newly added task and select Rename.
+Change the name to Load_Stage_OLTP_Data for clarity and ease of identification.</p>
+   <img src="images/banking-step014.png" alt="Step 14 Screenshot">
+  </section>
+</div>
+<div class="content-section">
+  <section>
+    <h2>Step 15: Scenario 1, Creating Data Sources for OLTP Staging Tables</h2>
+     <p>In the SSIS Data Flow design, create OLE DB Source components for each of the four OLTP staging tables: Borrower, Financial, Loan, and Property. By configuring an OLE DB Source for each table—OLE DB Source_Borrower, OLE DB Source_Financial, OLE DB Source_Loan, and OLE DB Source_Property—you establish individual data extraction points that enable you to efficiently stage, validate, and transform all incoming mortgage application data from your OLTP system in a structured and organized manner.</p>
+   <img src="images/banking-step015.png" alt="Step 15 Screenshot">
+  </section>
+</div>
+
+<div class="content-section">
+  <section>
+    <h2>Step 16: Scenario 1, Configuring OLE DB Sources for All Tables Using a Common Connection</h2>
+     <p>To streamline data access for your four OLTP staging tables (Borrower_Details, Financial_Details, Loan_Details, Property_Details) in SSIS, set up a single, shared SQL Server connection manager. In Visual Studio, right-click on the empty space at the bottom of the SSIS design workspace where the Connection Managers panel appears. Choose "New OLE DB Connection" from the context menu to open the Connection Manager dialog. Enter your server name and select the target database (such as "Mortgage"). Use Windows Authentication or provide SQL Server credentials as needed. Click "Test Connection" to verify connectivity, ensuring that the status message displays "Test connection succeeded." Once successful, click OK to save the configuration and add the connection to your SSIS project. This shared OLE DB connection will allow all four OLE DB Source components to efficiently access the OLTP staging tables during your ETL workflow.</p>
+    <img src="images/banking-step018.png" alt="Step 18 Screenshot">
+  </section>
+</div>
+<div class="content-section">
+  <section>
+    <h2>Step 17: Scenario 1, Validating Table Configurations with SSIS Connection Manager</h2>
+     <p>Verification of OLE DB Source Table Connections
+
+Description:
+All four tables (Borrower_Details, Financial_Details, Loan_Details, Property_Details) are correctly configured to the common OLE DB Connection Manager without any errors. The query results preview confirms that the data is accurately fetched from the Mortgage0 database for integration in the ETL process.
+
+Key Steps:
+Verify Connection Manager:
+
+Ensure the common OLE DB Connection Manager points to the Mortgage0 database hosted on the SQL Server.
+Test Each Table Configuration:
+
+Double-click each OLE DB Source component to open its Source Editor.
+Select the corresponding table from the database:
+dbo.Borrower_Details0
+dbo.Financial_Details
+dbo.Loan_Details
+dbo.Property_Details
+Preview Query Results:
+
+Click Preview to display data from each table, verifying that the correct records are being fetched.
+Validate the query results for all tables.
+Error-Free Validation:
+
+Confirm there are no red marks or errors in the Data Flow or Connection Manager areas.
+    <img src="images/banking-step019.png" alt="Step 19 Screenshot">
+  </section>
+</div>
+<div class="content-section">
+  <section>
+    <h2>Step 18: Scenario 1, Configuring and Testing OLE DB Source for OLTP Staging Table</h2>
+     <p>In the SSIS Data Flow, configure each OLE DB Source component—such as for the Borrower_Details table—by selecting the shared SQL Server connection manager and specifying the appropriate source table. After configuring the OLE DB Source, click the "Preview" button to verify the connection and confirm that sample data from the table is returned successfully. This process ensures that each OLTP staging table (Borrower_Details, Financial_Details, Loan_Details, Property_Details) is correctly linked to the data flow, using the common connection, and that live data can be accessed for ETL processing.</p>
+   <img src="images/banking-step020.png" alt="Step 20 Screenshot">
+  </section>
+</div>
+<div class="content-section">
+  <section>
+    <h2>Step 21: Scenario 1, SSIS Data Flow: Required Input Sort Order Before Merge Join</h2>
+     <p>This screenshot emphasizes the critical order for sorting input datasets in SSIS before performing Merge Join operations. Loan_detail (Sort 1), Borrower_detail (Sort 1), Property_detail (Sort 2), and Financial_detail (Sort 3) must be sorted in sequence. Maintaining this order is essential because SSIS Merge Join requires inputs to be pre-sorted and the sort key order must match across all sources for correct data unification. </p>
+      <img src="images/banking-step021.png" alt="Step 21 Screenshot">
+  </section>
+</div>
+<div class="content-section">
+  <section>
+    <h2>Step 22: SSIS Sort Transformation: Removing Duplicate Rows by Key</h2>
+     <p>This screenshot shows the configuration of the SSIS Sort Transformation, where data is being sorted by SSN in ascending order. The option "Remove rows with duplicate sort values" is enabled, ensuring that only unique SSN rows are retained in the output, effectively removing duplicates before downstream processing.</p>
+    <img src="images/banking-step022.png" alt="Step 22 Screenshot">
+  </section>
+</div>
+<div class="content-section">
+  <section>
+    <h2>Step 23: Scenario 1,SSIS Sort Transformation: Preserve Duplicate Rows</h2>
+     <p>This image shows the SSIS Sort Transformation Editor with the data sorted by SSN in ascending order. The annotation points out that the "Remove rows with duplicate sort values" checkbox should be unchecked. This ensures that duplicate SSN rows are retained in the output, which is necessary when the downstream logic requires preserving all occurrences rather than filtering to unique values.</p>
+    <img src="images/banking-step023.png" alt="Step 23 Screenshot">
+  </section>
+</div>
+
+<div class="content-section">
+  <section>
+    <h2>Step 24: Scenario 1,  SSIS Sort Transformation: Allow Duplicate Property_ID Rows</h2>
+     <p> This screenshot shows the SSIS Sort Transformation Editor configured to sort data by the Property_ID column in ascending order. The "Remove rows with duplicate sort values" checkbox remains unchecked, ensuring that all rows—including those with duplicate Property_ID values—are preserved in the data flow for further processing or joining operations downstream.</p>
+     <img src="images/banking-step024.png" alt="Step 24 Screenshot">
+  </section>
+</div>
+<div class="content-section">
+  <section>
+    <h2>Step 25: Scenario 1,  SSIS Sort Transformation: Keep All Duplicates on SSN</h2>
+     <p>This image shows the SSIS Sort Transformation Editor sorting data by the SSN column in ascending order. The "Remove rows with duplicate sort values" option is unchecked, ensuring that no duplicate SSN rows are filtered out—allowing all record instances, including duplicates, to flow into subsequent processing steps.</p>
+     <img src="images/banking-step025.png" alt="Step 25 Screenshot">
+  </section>
+</div>
+<div class="content-section">
+  <section>
+    <h2>Step 26: Scenario 1,  SSIS Merge Join: Consolidating Loan and Borrower Details</h2>
+     <p> This step configures an Inner Join Merge Join Transformation in SSIS, where sorted streams from Loan_detail and Borrower_detail are unified by SSN. Loan information (e.g., Loan_ID, Property_ID, CreditCardAuthorization) merges with borrower details (e.g., Borrower_LastName, Borrower_Email, Cell_Phone), producing a single output with only matching records for clean, consolidated OLTP loading.</p>
+    <img src="images/banking-step026.png" alt="Step 26 Screenshot">
+  </section>
+</div>
+<div class="content-section">
+  <section>
+    <h2>Step 27: Scenario 1,  SSIS Merge Join Configuration: Joining Sorted Loan and Borrower Data</h2>
+     <p>This image displays the SSIS Merge Join Transformation Editor, where sorted Loan_detail and Borrower_detail data flows are joined using an Inner Join on SSN. Loan fields like Loan_ID and Property_ID are combined with borrower details such as Borrower_LastName, Borrower_Email, and Cell_Phone, unifying matched records into a single consolidated output for further ETL processing.</p>
+     <img src="images/banking-step027.png" alt="Step 27 Screenshot">
+  </section>
+</div>
+<div class="content-section">
+  <section>
+    <h2>Step 28: Scenario 1,  SSIS Sort Adjustment for Multi-Stage Merge Join</h2>
+     <p>This image shows an SSIS data flow where, before connecting to a second Merge Join, the Property_detail data is sorted by Property_ID. A handwritten note emphasizes that making this sort adjustment is the first step required for the data flow to correctly connect and join at the next transformation stage. This ensures proper alignment and successful merging when combining output from prior joins.</p>
+    <img src="images/banking-step028.png" alt="Step 28 Screenshot">
+  </section>
+</div>
+  <section>
+    <h2>Step 29: Scenario 1,  SSIS Sort Requirement Before Final Merge Join</h2>
+     <p>This screenshot demonstrates that before merging Property_detail and Financial_detail data flows in SSIS, the Property_detail data must be explicitly sorted by Property_ID. The arrows highlight how proper sorting allows the Sort by property output to connect to the final Merge Join, ensuring the join operates correctly on the aligned key.</p>
+    <img src="images/banking-step029.png" alt="Step 29 Screenshot">
+  </section>
+</div>
+
+<div class="content-section">
+  <section>
+    <h2>Step 30: Scenario 1, SSIS Second Merge Join: Final Consolidation by Property_ID</h2>
+     <p>This image shows the SSIS data flow at the stage where the "Merge Join 2" transformation unifies the outputs of previous merges using an Inner Join on Property_ID. The editor reveals matching of fields such as Borrower_SSN, Property_ID, and Property attributes, creating a fully consolidated dataset. The annotation “now” highlights that, after ensuring correct sort adjustments, the dataflows can be successfully joined at this step.</p>
+   <img src="images/banking-step030.png" alt="Step 30 Screenshot">
+  </section>
+</div>
+<div class="content-section">
+  <section>
+    <h2>Step 31: Scenario 1, SSIS Sort Transformation: Prepare Financial Data for Final Merge</h2>
+     <p>This image highlights the SSIS Sort Transformation applied to the Financial_detail data flow, sorting by Borrower_SSN in ascending order. This step is essential to align the financial data with other previously joined datasets on the Borrower_SSN key, enabling a correct and efficient final merge in the ETL pipeline. The red arrow emphasizes the direction and importance of this sort prior to the merge operation.</p>
+   <img src="images/banking-step031.png" alt="Step 31 Screenshot">
+  </section>
+</div>
+
+<div class="content-section">
+  <section>
+    <h2>Step 32: Scenario 1, SSIS Sort Transformation: Aligning Final Join on SSN</h2>
+     <p>This screenshot shows the configuration of a Sort Transformation in SSIS, where the Financial_detail data is sorted on the SSN column in ascending order. The red arrow highlights how this sorting step is essential to align the data for the upcoming join, ensuring that the merged outputs and financial data can be accurately and efficiently joined by SSN in the next data flow step.</p>
+   <img src="images/banking-step032.png" alt="Step 32 Screenshot">
+  </section>
+</div>
+<div class="content-section">
+  <section>
+    <h2>
+    Step 33: Scenario 1, SSIS Final Merge Join: Combining Financial and Consolidated Data
+</h2>
+     <p>
+This screenshot captures the SSIS Merge Join Transformation Editor at the final stage, where the output of the previous merge joins is combined with sorted financial data using a left outer join. The arrows and annotation indicate the successful mapping of keys (like Borrower_SSN and SSN) and selection of additional financial fields (MonthlyIncome, Bonuses, Commission, OtherIncome, Rent_or_Own), resulting in a comprehensive dataset ready for loading into the destination table.</p>
+   <img src="images/banking-step033.png" alt="Step 33 Screenshot">
+  </section>
+</div>
+<div class="content-section">
+  <section>
+    <h2>
+Step 34: Scenario 1, SSIS OLE DB Destination Mapping: Loading Final Consolidated Data
+</h2>
+     <p>
+This image displays the OLE DB Destination Editor in SSIS, where the fully merged output from previous steps is mapped to the destination table columns. The visual mapping ensures that each input field (like Loan_ID, Borrower_SSN, Property_ID, and others) is correctly assigned to its respective destination column in the database, finalizing the ETL process for data loading. The red arrow highlights the data flow connection to the OLE DB Destination component.</p>
+   <img src="images/banking-step034.png" alt="Step 34 Screenshot">
+  </section>
+</div>
+<div class="content-section">
+  <section>
+    <h2>
+Step 35: Scenario 1, SSIS Data Flow: End-to-End ETL Pipeline Execution
+</h2>
+     <p> This screenshot shows the complete execution of the SSIS data flow for the Load_OLTP_Data task. Multiple source tables are sorted and merged through several Join operations, ensuring that all data streams are correctly aligned and consolidated before being loaded into the destination table. The successful completion indicators on each component confirm that the ETL pipeline has processed all data flows as intended</p>
+   <img src="images/banking-step035.png" alt="Step 35 Screenshot">
+  </section>
+</div>
+<div class="content-section">
+  <section>
+    <h2>Step 36: Scenario 1, SQL Server: Verified Data Load in Staging Table
+</h2>
+     <p>This screenshot displays a SQL query in SSMS that retrieves all records from the [dbo].[Stage-OLTP_Data_Load] table within the Mortgage0 database. The results grid confirms successful ETL pipeline execution, showing integrated loan and borrower data staged and ready for further processing or reporting.</p>
+   <img src="images/banking-step036.png" alt="Step 36 Screenshot">
+  </section>
+</div>
+<div class="content-section">
+  <section>
+    <h2>Step 37: Scenario 2, Created Stage Table for Excel Load
+</h2>
+     <p> This screenshot shows the successful creation of the [dbo].[OLE DB Destination] staging table, listing key loan and borrower columns. The table is designed to receive consolidated data prior to the next step—exporting to Excel. Red arrows and checkmarks highlight important columns and confirm the table will serve as the export source in the ETL workflow.</p>
+   <img src="images/banking-step037.png" alt="Step 37 Screenshot">
+  </section>
+</div>
+<div class="content-section">
+  <section>
+    <h2>38: Scenario 2, ETL Control Flow: Loading Data from Excel Source
+</h2>
+     <p> This screenshot shows the SSIS control flow configuration where the "Load_Excel_Source" task is set up to ingest data from an Excel file into the ETL process. A red arrow and annotation emphasize the step, marking it as the action that initiates the loading of data from Excel into the data pipeline for further processing and integration.</p>
+   <img src="images/banking-step038.png" alt="Step 38 Screenshot">
+  </section>
+</div>
+<div class="content-section">
+  <section>
+    <h2>Step 39: Scenario 2, Configuring Excel Source Connection in SSIS
+</h2>
+     <p> This screenshot captures the setup process for connecting to an Excel source in SSIS. It includes the Excel Source Editor where the Excel Connection Manager is chosen, the specific Excel file and sheet name (Sheet1$) are provided, and options such as column headers are selected. Red check marks highlight the critical fields and settings needed for reading data from the Excel file for ETL processing.</p>
+   <img src="images/banking-step039.png" alt="Step 39 Screenshot">
+  </section>
+</div>
+
+<div class="content-section">
+  <section>
+    <h2>Step 40: Scenario 2, Excel Source Field Mapping in SSIS Data Flow
+</h2>
+     <p> This screenshot shows the Excel Source Editor within an SSIS data flow, where columns from the Excel source file are mapped to their corresponding output columns. Fields such as Borrower FirstName, LastName, Email, SSN, and address details are connected, ensuring accurate data transfer from the Excel sheet to the ETL pipeline for further transformation or loading steps.</p>
+   <img src="images/banking-step040.png" alt="Step 40 Screenshot">
+  </section>
+</div>
+<div class="content-section">
+  <section>
+    
+
+<h2>Step 41: Scenario 2, Data Conversion for Excel Columns
+</h2>
+     <p> Within the Excel Source Editor, the Columns tab is used to verify the relationship between the external spreadsheet fields and the SSIS internal data stream. By selecting key fields such as Borrower FirstName, Borrower LastName, and SSN from the Available External Columns list, the system establishes a precise mapping to the corresponding Output Columns. This step ensures that all relevant data points from the Excel file are accurately captured and named correctly, preventing any data loss before they are passed to the Data Conversion transformation for final processing.</p>
+   <img src="images/banking-step041.png" alt="Step 41 Screenshot">
+  </section>
+</div>
+<div class="content-section">
+  <section>
+    <h2>
+Step 42: Scenario 2, Mapping Excel Data to Database with OLE DB Destination in SSIS
+</h2>
+     <p> This screenshot displays the OLE DB Destination Editor in SSIS, where columns from the Excel source are mapped to corresponding destination table columns in the database. The mapping ensures that fields like SSN, address information, and borrower details are accurately inserted into the target database. The annotated arrow highlights the data flow direction from the Excel source to the database via the OLE DB Destination component, marking the final step of loading Excel data into the relational database.</p>
+   <img src="images/banking-step042.png" alt="Step 42 Screenshot">
+  </section>
+</div>
+
+<div class="content-section">
+  <section>
+    <h2>
+Step 43: Scenario 2, SSIS Data Flow: Excel to Database Load Completion
+</h2>
+     <p> This screenshot captures the SSIS data flow for loading data from an Excel source into a database. The process includes three steps: reading data with the Excel Source, transforming data types with a Data Conversion component, and loading records into the target table via OLE DB Destination. The green checkmarks and row counts confirm that all 37 rows were successfully transferred from Excel to the database without errors.</p>
+ <img src="images/banking-step043.png" alt="Step 43 Screenshot">
+  </section>
+</div>
+
+<div class="content-section">
+  <section>
+   
+<h2>
+Step 44: Scenario 2, SQL Server: Data Validation from Staging Tables
+</h2>
+     <p> This screenshot shows SQL queries executed in SSMS to select and validate data from two staging tables: [dbo].[Stage-OLTP_Data_Load] and [dbo].[mortgage-staging] in the Mortgage0 database. The result panes display the consolidated and imported records, confirming that data from various ETL processes—including Excel and OLTP loads—has been successfully loaded and staged for further data processing or analysis.</p>
+   <img src="images/banking-step044.png" alt="Step 44 Screenshot">
+  </section>
+</div>
+
+<div class="content-section">
+  <section>
+    <h2>
+Step 45: Scenario 3, ETL Control Flow: Loading Data from XML Source
+</h2>
+     <p> This screenshot will show the SSIS control flow configuration where the "Load_XML_Data" task is included to ingest data from an XML file into the ETL process. This step is aligned with earlier tasks for OLTP and Excel loads. Configuring the XML Source enables integration of structured XML data, ensuring that all necessary data sources for the ETL pipeline are processed and loaded into the target staging or destination tables. When completed, the check mark will confirm successful XML data loading alongside other sources.</p>
+   <img src="images/banking-step045.png" alt="Step 45 Screenshot">
+  </section>
+</div>
+<div class="content-section">
+  <section>
+    <h2>Step 46: Scenario 3, Configuring XML Source Connection in SSIS
+</h2>
+     <p> This screenshot shows the setup process for loading XML data in SSIS. In the XML Source Editor, the user specifies the XML file location by browsing to the desired XML file (such as "SAMPLEXML.xml") within the project’s folder structure. Key dialog settings and file selections are highlighted, demonstrating how to connect the SSIS package to the XML data source for integration into the ETL pipeline.</p>
+   <img src="images/banking-step046.png" alt="Step 46 Screenshot">
+  </section>
+</div>
+<div class="content-section">
+  <section>
+    <h2>
+Step 47: Scenario 3, XML Source Field Mapping in SSIS Data Flow
+</h2>
+     <p> This screenshot shows the XML Source Editor in SSIS, where columns from the selected XML file are mapped to corresponding output columns for the "Borrower" entity. The field mapping includes SSN, BorrowerFirstName, BorrowerEmail, phone numbers, marital status, and address details, ensuring that XML data is correctly structured for further transformations or loading into destination tables within the ETL process.</p>
+   <img src="images/banking-step047.png" alt="Step 47 Screenshot">
+  </section>
+</div>
+<div class="content-section">
+  <section>
+    <h2>
+Step 48: Scenario 3, SSIS Data Conversion: Preparing XML Fields for Database Load
+</h2>
+     <p>This screenshot shows the Data Conversion Transformation Editor in SSIS, where columns extracted from the XML source (such as BorrowerFirstName, Email, and phone numbers) are being converted to the required data types (e.g., DT_STR with specified length) to match the target database schema. This transformation ensures compatibility and successful loading of XML data into destination tables as part of the ETL workflow.</p>
+   <img src="images/banking-step048.png" alt="Step 48 Screenshot">
+  </section>
+</div>
+<div class="content-section">
+  <section>
+    <h2>
+Step 49: Scenario 3, Mapping XML Data to Database with OLE DB Destination in SSIS
+</h2>
+     <p> This screenshot displays the OLE DB Destination Editor in SSIS, where converted columns from the XML source flow are mapped to their corresponding destination columns in the database table. The mapping includes fields such as SSN, City, State, YearsAtThisAddress, as well as borrower demographic information. The arrows illustrate the data flow from XML Source through Data Conversion to the database, completing the ETL process for XML data integration.</p>
+   <img src="images/banking-step049.png" alt="Step 49 Screenshot">
+  </section>
+</div>
+<div class="content-section">
+  <section>
+    <h2>
+Step 50: Scenario 3, SSIS Data Flow: Completed XML Data Load to Database
+</h2>
+     <p> This screenshot shows the successful completion of the SSIS data flow, where XML data is loaded into the database. The pipeline moves from the XML Source through Data Conversion and finally into the OLE DB Destination component. The green check marks indicate each step executed without errors, confirming that the XML data is now integrated into the target (staging) database table as part of the ETL process..</p>
+   <img src="images/banking-step050.png" alt="Step 50 Screenshot">
+  </section>
+</div>
+<div class="content-section">
+  <section>
+    <h2>
+
+Step 51: Scenario 3, Configuring Data Loading for All Three Staging Sources
+</h2>
+     <p> In the SSIS package, configure the loading processes for all three major data sources—OLTP, Excel, and XML—by creating individual Data Flow Tasks named Stage_Load_OLTP_Data, Stage_Load_Excel_Source, and Stage_Load_XML_Data. Each task is clearly labeled to reflect its respective data source and is placed in the control flow for organized, sequential execution. This setup ensures that data from the OLTP staging tables, Excel files, and XML files are all properly staged and ready for integration, providing a structured and maintainable approach for loading diverse source data into the ETL pipeline.</p>
+   <img src="images/banking-step051.png" alt="Step 51 Screenshot">
+  </section>
+</div>
+<div class="content-section">
+  <section>
+    <h2>
+
+Step 52: Scenario 4, Truncating All Staging Tables to Prevent Data Duplication
+</h2>
+     <p>To protect against duplicate records during each ETL run, add an Execute SQL Task to your SSIS Control Flow and name it TRUNCATE_THE_STAGING. Configure this task to connect to your database and specify SQL statements to truncate all three staging tables—OLTP, Excel, and XML—at the beginning of the load process. In the Execute SQL Task Editor, enter TRUNCATE TABLE statements for each staging table and confirm the configuration. This approach ensures that old data is cleared before new data is loaded, maintaining data integrity and preventing duplication throughout the ETL workflow.</p>
+   <img src="images/banking-step052.png" alt="Step 52 Screenshot">
+  </section>
+</div>
+<div class="content-section">
+  <section>
+    <h2>
+
+Step 53: Scenario 4, Verifying Successful Data Load for All Staging Sources
+</h2>
+     <p> After configuring the ETL package, execute the workflow and ensure that each task completes successfully. The control flow should display green checkmarks for the Execute SQL Task (which truncates the staging tables) as well as for all three data loading tasks—Stage_Load_OLTP_Data, Stage_Load_Excel_Source, and Stage_Load_XML_Data. These checkmarks confirm that the staging tables were correctly cleared and that data from OLTP, Excel, and XML sources has been successfully loaded into their respective staging tables, validating the smooth and correct operation of your ETL process.</p>
+   <img src="images/banking-step016.png" alt="Step 52 Screenshot">
+  </section>
+</div>
+<div class="content-section">
+  <section>
+    <h2>
+
+Step 54: Scenario 4, Merging and Loading Data After Stage_Load_OLTP_Data is Confirmed
+</h2>
+     <p> After confirming the successful completion of the Stage_Load_OLTP_Data process, the integrated data flow proceeds to merge and load records from the core OLTP staging tables—Loan_Detail, Borrower_details, Property_detail, and Financial-Detail. Each input is first sorted to ensure compatibility for joining, and then merged using a series of Merge Join transformations. The data is joined step-by-step: first, Loan_Detail is merged with Borrower_details, then with Property_detail, and finally combined with Financial-Detail after an additional sort. Once merged, the data is passed through a Data Conversion transformation to standardize data types and finally loaded into the OLE DB Destination. The appearance of green check marks and matching row counts at every stage validate that Stage_Load_OLTP_Data and subsequent merging have executed correctly, confirming data quality and completeness before loading into the destination table.</p>
+   <img src="images/banking-step107.png" alt="Step 52 Screenshot">
+  </section>
+</div>
+<div class="content-section">
+  <section>
+    <h2>
+
+Step 55: Scenario 4, Loading and Confirming Data from Stage_Load_Excel_Source
+</h2>
+     <p> After successfully completing the Stage_Load_Excel_Source process, the ETL pipeline extracts 37 rows from the Excel Source, passes the data through a Data Conversion transformation to align data types with the target schema, and then loads the results into the OLE DB Destination. The green check marks and matching row counts at each step confirm that the staging and loading of Excel data have been carried out correctly, ensuring the accuracy and integrity of this data source within the overall ETL workflow.</p>
+   <img src="images/banking-step108.png" alt="Step 52 Screenshot">
+  </section>
+</div>
+<div class="content-section">
+  <section>
+    <h2>
+
+Step 56: Scenario 4, Loading and Confirming Data from Stage_Load_XML_Data
+</h2>
+     <p> After the Stage_Load_XML_Data process is executed, the pipeline extracts 1 row from the XML Source, applies a Data Conversion transformation to align the data types with the target schema, and loads the result into the OLE DB Destination. The green check marks at each stage and consistent row count confirm that the XML data has been accurately staged, transformed, and loaded into the database, ensuring the integrity and successful integration of this source within your ETL workflow.</p>
+   <img src="images/banking-step109.png" alt="Step 52 Screenshot">
+  </section>
+</div>
+<div class="content-section">
+  <section>
+    <h2>
+
+Step 57: Scenario 5, Combining All Staging Data Using Union All
+</h2>
+     <p> After loading data from the OLTP, Excel, and XML sources into their respective staging tables, add a "Union All" transformation in the Data Flow to combine the outputs from all three sources into a single unified data stream. Name this step Union_All_TheThree_Staging for clarity. Double-click the Union All component to configure the mappings and ensure that corresponding columns from each source are aligned correctly. This approach allows you to aggregate data from multiple sources into one flow, simplifying downstream processing and integration in your ETL pipeline.</p>
+   <img src="images/banking-step017.png" alt="Step 52 Screenshot">
+  </section>
+</div>
+<div class="content-section">
+  <section>
+    <h2>Step 58: Scenario 5, Mapping Columns in the Union All Transformation
+</h2>
+     <p> In this step, you combine data from the OLTP, Excel, and XML staging tables using the Union All transformation in SSIS. After connecting the outputs from each staging source to the Union All component, double-click the Union All to open the Transformation Editor. Here, you carefully map corresponding columns from all three inputs—OLTP, Excel, and XML—so that data aligns correctly when merged into a single output stream. For each output column (like Loan_ID, Borrower_SSN, Property_ID, Borrower_FirstName, etc.), select the appropriate source field from each input. This ensures that, regardless of each source’s naming conventions, the resulting unified dataset maintains consistent structure and can be further processed seamlessly downstream. Proper mapping here is critical for accurate integration and reliable ETL results.</p>
+   <img src="images/banking-step053.png" alt="Step 53 Screenshot">
+  </section>
+</div>
+<div class="content-section">
+  <section>
+    <h2>
+
+Step 59: Scenario 5, Verifying Data Flow Through the Union All Transformation
+</h2>
+     <p> After configuring the Union All transformation and running the SSIS package, verify that data from all three staging sources—Staging_OLTP table, Staging_Excel table, and Stage_xml Table—flows correctly into the Union All component. The row counts displayed on each data path (for example, 7 rows from OLTP, 37 rows from Excel, and 1 row from XML) confirm that records from each source are being successfully combined. Additionally, the green check marks indicate that the data flow tasks and the Union All transformation executed without errors, ensuring that your ETL process is correctly merging all input records into a unified data set for further processing.</p>
+   <img src="images/banking-step106.png" alt="Step 52 Screenshot">
+  </section>
+</div>
+<div class="content-section">
+  <section>
+    <h2>
+
+Step 60: Scenario 5, Combining All Staging Data into a Master Table for Final ETL
+</h2>
+     <p>After completing the staging and validation for OLTP, Excel, and XML data sources, use the Union All transformation to merge all rows from the three staging tables—resulting in 7 rows from OLTP, 37 from Excel, and 1 from XML. The combined 45 rows are then loaded into a unified master table named MasterTable_CombinedOneAll_TheThree. The green check marks and row counts at each connection validate the successful integration of all source data, ensuring that the final, consolidated master table is ready for downstream ETL processing and further business analysis.</p>
+   <img src="images/banking-step110.png" alt="Step 52 Screenshot">
+  </section>
+</div>
+<div class="content-section">
+  <section>
+    <h2>
+
+Step 61: Scenario 5, Adding and Renaming the Data Flow for Combined Staging
+</h2>
+     <p>To prepare for the final ETL process, drag a new Data Flow Task into the SSIS Control Flow workspace and connect it after the Union All transformation. Rename this task to COMBINED_The_Three_Source_Staging to clearly indicate its purpose—processing the data that has been merged from the OLTP, Excel, and XML staging sources. Double-click this data flow to begin configuring the ETL logic that will operate on the unified data, ensuring a streamlined and clearly labeled workflow for subsequent processing steps.</p>
+   <img src="images/banking-step111.png" alt="Step 52 Screenshot">
+  </section>
+</div>
+<div class="content-section">
+  <section>
+    <h2>
+
+Step 62: Scenario 5, Configuring OLE DB Source for the Combined Master Table
+</h2>
+     <p>In this step, configure the OLE DB Source within your new Data Flow Task to extract data from the unified master table. Open the OLE DB Source Editor and select your shared SQL Server connection manager. Set the data access mode to "Table or view," and specify [dbo].[Master_Table_CombinedAll] as the source. This setup ensures that your ETL process will read the fully combined and validated data from all three staging sources, making it ready for any further transformations or loading into final reporting or data warehouse targets.</p>
+   <img src="images/banking-step112.png" alt="Step 52 Screenshot">
+  </section>
+</div>
+<div class="content-section">
+  <section>
+    <h2>
+
+Step 63: Scenario 6,  Sorting and Removing Duplicate Records from the Combined Master Table
+</h2>
+     <p>After extracting data from Master_Table_CombinedAll, use a Sort transformation to organize your data by key columns, such as Loan_ID and Borrower_SSN, both in ascending order. In the Sort Transformation Editor, make sure to check the option "Remove rows with duplicate sort values" at the bottom. This setting ensures that as the data is sorted, any duplicate records—rows with the same Loan_ID and Borrower_SSN—are automatically removed. This not only guarantees that the downstream ETL process works with unique records, but also maintains data integrity and prevents duplicate entries from being loaded into final targets.</p>
+   <img src="images/banking-step113.png" alt="Step 52 Screenshot">
+  </section>
+</div>
+<div class="content-section">
+  <section>
+    <h2>
+
+Step 64: Scenario 7,  Using Derived Column Transformation to Cleanse and Integrate Data
+</h2>
+     <p>Since the combined data from all three staging sources (OLTP, Excel, XML) contains inconsistencies and "junk" due to differences in how codes, integers, and strings are formatted (for example, Excel allows hyphens or nonstandard symbols in phone numbers while SQL Server requires a strict data type), it is essential to standardize the data before loading it into SQL Server.
+
+Using the Derived Column transformation in SSIS, you can create expressions to clean and reformat problematic columns. For instance, you might use string functions to remove dashes or non-numeric characters from phone numbers or trim, pad, or substring zip codes and agent codes. The Derived Column Transformation Editor, as shown in the image, allows you to define these rules—such as replacing dashes in phone numbers and ensuring proper string formatting—so that the resulting output conforms to SQL Server’s data type requirements (e.g., integer or DT_STR). This cleansing and data integration step is crucial for maintaining data quality, preventing ETL load failures, and ensuring your database only contains valid, standardized records.</p>
+   <img src="images/banking-step114.png" alt="Step 52 Screenshot">
+  </section>
+</div>
+<div class="content-section">
+  <section>
+    <h2>
+
+Step 65: Scenario 7,   Applying Data Conversion for SQL Compatibility
+</h2>
+     <p>After cleansing and standardizing your data using the Derived Column transformation, the next step is to apply a Data Conversion transformation. In the Data Conversion Transformation Editor, select the necessary input columns—such as Loan_ID, Property_ID, CreditCardAuthorization, etc.—and convert them to the required data types and lengths (e.g., integer, DT_STR, or date) as expected by the SQL Server destination.
+
+This conversion ensures that all column types match the schema of your final database tables and prevents type mismatch errors during the ETL load. By thoroughly applying data conversions after data cleansing, you guarantee smooth integration and reliable storage of your data within SQL Server, maintaining both data integrity and compatibility throughout the ETL process.</p>
+   <img src="images/banking-step115.png" alt="Step 52 Screenshot">
+  </section>
+</div>
+<div class="content-section">
+  <section>
+    <h2>
+
+Step 66: Scenario 8,   Conditional Rules Based on Business Need for Data Validation and Routing
+</h2>
+     <p>In this stage, we design and implement 6 business-driven conditional validation rules within the Conditional Split transformation. Each rule targets a critical data field necessary for compliance, integrity, and downstream processing. The aim is to ensure only high-quality, complete, and correctly-formatted records reach the final clean data output—records failing any rule are diverted for correction and must be fixed and resubmitted before inclusion in the main dataset.
+
+How It Works:
+
+Rule 1: Checking Required Fields
+If any essential field (Borrower_FirstName, Borrower_LastName, Borrower_Email, Home_Phone, Borrower_Zip, Borrower_SSN) is NULL, that row is routed for correction.
+
+Rule 2: Home Phone Format
+If Home_Phone is NULL or not exactly 10 digits, the record goes to a rejection flow.
+
+Rule 3: Cell Phone Format
+If Cell_Phone is NULL or not exactly 10 digits, the record goes to a rejection flow.
+
+Rule 4: RealEstateAgentPhone Format
+If RealEstateAgentPhone is NULL or not exactly 10 digits, the record is flagged for correction.
+
+Rule 5: Zip Code Format
+If Borrower_Zip is NULL or not exactly 5 digits, the record is routed for correction.
+
+Rule 6: SSN Format
+If Borrower_SSN is NULL or not exactly 9 characters, the record is routed for correction.
+
+ETL Routing:
+
+Pass:
+Data records that meet all 6 rules are passed to the "final clean data" output, ready for loading into the target system or analytical processing.
+Fail:
+Data records failing any rule are routed to a specific flat file destination corresponding to the identified issue. These rejected rows are communicated back to the mortgage officer or responsible business user for review and correction. After fixing, the corrected records can be re-submitted to the ETL process, ensuring a feedback loop that enforces continuous data quality improvement.
+Summary:
+This rule-based approach in the ETL pipeline ensures strict data governance. It keeps the final data output clean and reliable, while establishing a practical, business-focused process for identifying, correcting, and re-processing erroneous or incomplete records in collaboration with operational staff.p>
+   <img src="images/banking-step117.png" alt="Step 52 Screenshot">
+  </section>
+</div>
+<div class="content-section">
+  <section>
+    <h2>
+
+Step 67: Scenario 8,   Splitting Data Conditionally and Exporting to Multiple Flat Files
+</h2>
+     <p>After sorting, cleansing (Derived Column), and converting your column data types (Data Conversion), add a Conditional Split transformation to direct different subsets of your data to separate outputs based on specific criteria or business rules.
+
+In this setup, as illustrated, you should:
+
+Drag 6 Flat File Destination components onto your Data Flow canvas.
+Use the Conditional Split to define conditions for each group of records (for example, by status, data source, or value).
+Connect each output from the Conditional Split to a different Flat File Destination.
+This design allows you to export different categories of the processed and validated master data into separate flat files for reporting, archival, or further processing, ensuring your ETL output is modular and organized as required by downstream processes or business needs.</p>
+   <img src="images/banking-step116.png" alt="Step 52 Screenshot">
+  </section>
+</div>
+<div class="content-section">
+  <section>
+    <h2>
+
+Step 68: Scenario 8,   Routing Invalid Records to Flat File Destinations for Correction
+</h2>
+     <p>After implementing the 6 business validation rules within the Conditional Split, connect each rule’s output to a specific Flat File Destination. As shown in the image, you should configure six separate Flat File Destinations in your SSIS Data Flow:
+
+Each Flat File Destination (such as Invalid_Zip, Invalid_SSN, Invalid_cellPhone, Invalid_homePhone, Invalid_realEstatePhone, and one for generic invalid/required fields) will capture records that fail a particular rule.
+These output files serve as error or exception logs. They are sent back to the mortgage officer or responsible business user for review and correction, ensuring a continuous improvement cycle for data quality.
+Once corrected, the records can be re-submitted and re-processed through the ETL pipeline until they meet all quality rules.
+Benefit:
+This setup guarantees traceability and accountability for data errors, streamlines the remediation process, and transforms data validation from a technical step into a collaborative quality-control workflow.</p>
+   <img src="images/banking-step118.png" alt="Step 52 Screenshot">
+  </section>
+</div>
+<div class="content-section">
+  <section>
+    <h2>
+
+Step 69: Scenario 8,  Invalid Data Output Folder Structure for Correction Process
+</h2>
+     <p>After setting up Flat File Destinations for each type of invalid data from your Conditional Split in SSIS, the related records are exported as files into designated folders on the file system. As shown in the image above, inside your Documents directory, you’ll see individual folders for each data quality issue (highlighted in yellow):
+
+Invalid_cellPhone
+Invalid_homePhone
+Invalid_realEstatePhone
+Invalid_SSN
+Invalid_ZIP
+Each folder contains records that failed the corresponding business validation rule. This organization allows mortgage officers or business users to easily locate, review, and correct erroneous records. After correction, the fixed files can be resubmitted to the ETL process, enabling a practical and efficient feedback and update cycle that keeps your main data store clean and reliable.
+
+Summary:
+This file-based error segregation provides a clear, manageable workflow for tracking, correcting, and closing the loop on data integrity issues—turning data quality enforcement into a collaborative task between IT and the business.</p>
+   <img src="images/banking-step056.png" alt="Step 56 Screenshot">
+  </section>
+</div>
+
+<div class="content-section">
+  <section>
+    <h2>
+
+Step 70:  Scenario 8 Connect Each Flat File Destination to Conditional Split Outputs
+</h2>
+     <p>Just as shown, repeat the connection process for each of the 6 validation outputs from your Conditional Split:
+
+Drag each Flat File Destination—such as Bad_data, Invalid_ZIP, Invalid_SSN, Invalid_cellPhone, Invalid_homePhone, and Invalid_realEstatePhone—onto your Data Flow canvas.
+For each output in the Conditional Split, connect it to its respective Flat File Destination.
+When prompted, use the Input Output Selection dialog to link the correct Conditional Split output (for example, "Invalid_SSN") to the corresponding destination (such as your "Invalid_SSN" file component).
+Tip:
+
+This ensures that all records failing a specific rule (ZIP, SSN, cell phone, etc.) are separated into their own files for easy correction and tracking.
+Continue these steps for all remaining Flat File Destinations until each Conditional Split output is fully mapped.
+Result:
+Your ETL process will now output all invalid and "bad" records to specific files according to the rule they failed, making subsequent review and correction by business users fast and organized.</p>
+   <img src="images/banking-step057.png" alt="Step 57 Screenshot">
+  </section>
+</div>
+<div class="content-section">
+  <section>
+    <h2>
+
+Step 71: Scenario 8 Configure Flat File Destination for Invalid Data Output
+</h2>
+     <p>Just as shown in the image, for each Flat File Destination component created for your Conditional Split outputs:
+
+Select the Flat File Destination – Choose the appropriate one (e.g., Bad_data, Invalid_ZIP, etc.) in your SSIS Data Flow.
+Configure Connection – In the Flat File Destination Editor, click "New…" to create a new Flat File connection manager for this output.
+Format Selection – In the Flat File Format dialog, choose Delimited (for example, comma-delimited) so that your output files can be easily read and processed by business users.
+Overwrite Option – You can select "Overwrite data in the file" to ensure the output file is refreshed each ETL run.
+Repeat for Each File – Perform these same steps to connect and configure each of the other invalid output destinations.
+Best Practice:
+Be consistent in your formatting (e.g., always use delimited text files), so data correction, analysis, and re-ingestion are simple for the business team and future ETL cycles. This makes the process robust and repeatable for ongoing quality assurance.</p>
+   <img src="images/banking-step058.png" alt="Step 58 Screenshot">
+  </section>
+</div>
+<div class="content-section">
+  <section>
+    <h2>
+
+Step 72: Scenario 8 Configure Flat File Connection Properties for Each Invalid Data File
+</h2>
+     <p>Following the addition and connection of each Flat File Destination, configure the detailed properties to ensure consistent and readable output. As shown:
+
+Flat File Connection Manager Name:
+Assign a meaningful name (e.g., Bad_data) for clarity.
+Delimiters:
+Set the Row delimiter to (CR)(LF) so every data record appears on a new line.
+Set the Column delimiter to Comma (,), creating a standard CSV file format for each output.
+Columns Tab:
+Preview the first rows to confirm that all necessary data columns (like Borrower_FirstName, Borrower_LastName, Email, SSN, Home Phone, etc.) are included in the output and formatted correctly.
+Repeat for Each File:
+Apply these settings to every Flat File Destination (Bad_data, Invalid_ZIP, Invalid_SSN, Invalid_cellPhone, Invalid_homePhone, Invalid_realEstatePhone).
+Result:
+All invalid data records are exported to clearly-formatted, easily reviewed CSV files, allowing business users to open, examine, and correct the data in familiar spreadsheet software or text editors before resubmission. This strongly supports a clean, efficient, and auditable data correction process.</p>
+   <img src="images/banking-step059.png" alt="Step 59 Screenshot">
+  </section>
+</div>
+<div class="content-section">
+  <section>
+    <h2>
+
+Step 73:  Scenario 8  Map Input Columns to Destination Columns in Flat File Destination Editor
+</h2>
+     <p>As part of configuring each Flat File Destination, use the Mappings tab in the Flat File Destination Editor to ensure every source (input) column is accurately matched to its destination column in the output file. This screen allows you to visually verify and adjust the column mappings for your output files.
+
+On the left, you see available input columns (from your cleaned and split data).
+On the right, you see the destination columns (headers) in the flat file.
+The mapping lines indicate how each field will be written from source to file.
+What To Do:
+
+Confirm that all relevant fields (e.g., Borrower FirstName, LastName, Email, SSN, Home Phone, Cell Phone, Marital Status, Date of Birth, Address, City, etc.) are mapped correctly.
+If needed, drag and drop to correct any mismatches or rearrange columns to match business or template requirements.
+Repeat for each Flat File Destination in your data flow, so every error type is outputted in a consistent and readable format.
+Click OK to save your mapping and proceed to the next file.
+Result:
+This mapping ensures that the output files for invalid records will have the correct column structure, making it easy for business users to correct and return data for re-processing, and ensuring seamless re-ingestion into the ETL process when records are fixed.</p>
+   <img src="images/banking-step060.png" alt="Step 60 Screenshot">
+  </section>
+</div>
+<div class="content-section">
+  <section>
+    <h2>
+
+Step 74:  Scenario 8  Final Data Quality Routing in Combined Staging Data Flow
+</h2>
+     <p>This image represents the complete data flow for the COMBINED_The_Three_Source_Staging process in SSIS, where all incoming master data is validated and routed based on business rules:
+
+Source Input:
+  - All records begin at Master_Table_CombinedAll, the central merged staging table.
+Sorting:
+  - Data is sorted to ensure consistent processing and to remove potential duplicates.
+Cleansing:
+  - The Derived Column component standardizes and cleans data fields, such as formatting phone numbers or trimming spaces.
+Type Enforcement:
+  - Data Conversion operations ensure each field’s data type matches the target schema’s requirements (like converting text to integer or setting string lengths).
+Business Rule Validation:
+  - At the Conditional Split, six key data quality rules are evaluated, sending records down different paths depending on whether they pass or fail each check.
+Outputs:
+
+Bad Data: For rows missing required fields.
+Invalid_CellPhone: For records with null or incorrectly-formatted cell phone numbers.
+Invalid_HomePhone: For home phone format errors.
+Invalid_RealEstateAgentPhone: For real estate agent phone format errors.
+Invalid_SSN: For invalid or missing SSN values.
+Invalid_Zip: For invalid or missing ZIP codes.
+Each output is directed to a dedicated Flat File Destination, so errors are segregated by type. This supports efficient review and correction cycles: business users update these error files and can resubmit corrected entries for ETL reprocessing.
+
+Summary:
+This workflow ensures clean data flows forward, while data with any rule violation is isolated for correction. It enforces data integrity, automates error tracking, and creates a collaborative data quality feedback loop between IT and business operations.</p>
+   <img src="images/banking-step061.png" alt="Step 61 Screenshot">
+  </section>
+</div>
+
+<div class="content-section">
+  <section>
+    <h2>
+
+Step 75:  Scenario 8 Using Separate Connection Managers for Source and Destination Databases
+</h2>
+     <p>In this ETL design, it’s important to highlight that two entirely different databases (and therefore two different connection managers) are being used—one for the data source and one for the data destination:
+
+Source Database
+The Master_Table_CombinedAll component reads from your Mortgage0 database, leveraging the DESKTOP-ICSONPG\MSSQLSERVER02.Mortgage0 connection manager. This is where all your raw, merged, and staging data resides.
+Destination Database
+The validated, clean records (that pass all business rules) are written to Final_OLAP_Master using the Mortgage_OLAP database, with the connection manager DESKTOP-ICSONPG\MSSQLSERVER02.Mortgage_OLAP. This database is dedicated to analytics, reporting, and OLAP workloads.
+Purpose and Benefit:
+
+By purposefully separating source and destination databases, you maintain a clear boundary between staging/raw operational data and your analytical reporting layer.
+This architecture supports best practices in data warehousing, enhances security and performance, and allows for independent optimization and management of both systems.
+Summary:
+In your SSIS package, always check and define the correct source and destination connection managers—Mortgage0 for sourcing data, and Mortgage_OLAP for loading the cleansed results. This ensures data travels securely and efficiently through your ETL process from start to finish, as shown in the image.</p>
+   <img src="images/banking-step063.png" alt="Step 63 Screenshot">
+  </section>
+</div>
+
+<div class="content-section">
+  <section>
+    <h2>
+
+Step 76:  Scenario 8  Mapping Clean Data Columns to OLAP Table in OLE DB Destination
+</h2>
+     <p>In this image, the process for loading clean, validated data from the combined staging flow into the analytical (OLAP) database is being finalized:
+
+OLE DB Destination Mapping:
+After passing through all quality checks and transformations (Sort, Derived Column, Data Conversion, and Conditional Split), only the “Good Data” is directed to the OLE DB Destination.
+The OLE DB Destination Editor (seen on the right) is open to the Mappings tab.
+Column Mapping:
+Each transformed input column (for example, “Copy of Loan_ID”, “Copy of Borrower_FirstName”, etc.) is explicitly mapped to the corresponding destination column in the OLAP table (for example, “Loan_ID”, “Borrower_FirstName”, etc.).
+All column pairings must match in type and semantic meaning to ensure the clean data loads correctly into the destination schema.
+Result:
+This final mapping step guarantees that every field in your destination (OLAP) table accurately receives the cleaned and validated data from the SSIS pipeline. When you execute this package, only correct and fully-mapped records will become available for reporting and analysis—completing a robust, end-to-end ETL data quality cycle.</p>
+   <img src="images/banking-step065.png" alt="Step 65 Screenshot">
+  </section>
+</div>
+<div class="content-section">
+  <section>
+    <h2>
+
+Step 77:  Scenario 8  Successful Data Flow Execution with Row Counts and Validation
+</h2>
+     <p>This image displays a successful SSIS data flow execution for the combined staging ETL process, now enhanced with real processing statistics and collaboration results.
+
+Row Counts at Each Step:
+
+Original Input: Data was sourced from three different systems:
+Excel: 37 records
+OLTP database: 7 records
+XML: 1 record
+Total Combined: 45 rows entered the core staging flow after preprocessing and deduplication.
+Throughout transformation steps (Sort, Derived Column, Data Conversion), data is cleansed and validated, ensuring only high-quality records proceed.
+Data Quality Collaboration & Validation:
+
+Using the Conditional Split, each row is checked against key business rules for required fields, phone number formats, ZIP, and SSN.
+Invalid records are automatically routed to specific error files (e.g., Invalid_CellPhone, Invalid_HomePhone, etc.) for further review.
+Through a collaborative process, the data quality team and mortgage officer work together to identify, correct, and return erroneous records. This cooperation is enabled by SSIS control flow tasks such as Script Task, Send Mail Task, and File System Task—facilitating issue notification, file exchange, and error tracking.
+Final Data Cleansing Outcome:
+
+After this cycle of review and correction, almost all records are properly fixed:
+44 out of 45 records passed all business and data quality rules and proceeded to the final OLE DB Destination.
+This shows that fact data from all three systems was carefully identified, validated, and corrected with both technical and business collaboration.
+Final OLAP Load and Reporting:
+
+The 44 “clean” records are loaded into the final reporting data warehouse/OLAP table, where they are available for downstream analytics and reporting.
+Each stage is marked with a green check, confirming success.
+Summary:
+This ETL run proves effective, automated data quality management supported by strong business-IT collaboration. Through targeted notifications and corrective workflows, nearly all records are validated and ready for reporting, ensuring that only accurate, reliable data supports business decision-making.</p>
+   <img src="images/banking-step066.png" alt="Step 66 Screenshot">
+  </section>
+</div>
+<div class="content-section">
+  <section>
+    <h2>
+
+Step 78:   Orchestration and Utility Components in the SSIS Control Flow
+</h2>
+     <p>Beyond just staging, union, data validation, and final table loading, this SSIS project expertly incorporates high-level orchestration, automation, and user communication using Script Task, Send Mail Task, and status tracking (Successful/Rejected), as depicted in the image.
+
+Key Orchestration/Utility Components:
+
+Script Task:
+
+Acts as a pre-check or custom logic block, performing initialization, variable setting, or data/environment validation before launching the main ETL workflow.
+Depending on the logic outcome, the flow continues to either a “Successful” path or directly to “Rejected.”
+Success & Reject Handling:
+
+If the conditions in the Script Task are met (for example, file existence, format check, or parameter validation), the control flow moves forward to the main ETL and data load (Successful).
+If any required condition fails, processing halts and control goes to “Rejected,” ensuring invalid jobs do not proceed and data quality is protected.
+Data Load Sequence:
+
+Execute SQL Task: Runs required preparatory SQL commands such as disabling constraints, truncating staging tables, or setting up audit records.
+Stage_Load_OLTP_Data, Stage_Load_Excel_Source, Stage_Load_XML_Data: Load new data from each original source into its corresponding staging table.
+Union_All_TheThree_Staging: Unifies the three sources together for downstream cleansing and validation.
+COMBINED_The_Three_Source_Staging: Runs the complete data quality, validation, and final destination load (as described in previous steps).
+Send Email Script:
+
+After the combined staging and validation steps, the Send Email Script task is invoked.
+This script can automatically notify the quality team, mortgage officer, or other stakeholders about process success, errors, or any records that require correction—improving collaboration and speeding up the feedback loop.
+Visual Success Indication:
+
+Green check marks beside every component in the flow indicate successful execution of those steps. The branching logic ensures all records are either properly loaded and communicated or else rejected for further attention, preventing silent failures.
+Summary:
+This image illustrates not just data processing, but a robust, fully-automated ETL orchestration. By leveraging Script Task, Send Mail, and clear Success/Rejected branches, the package ensures that:
+
+Jobs only proceed when all prerequisites are met.
+Failures are immediately identified and stopped.
+Stakeholders are automatically notified of results, catalyzing quick response and correction.
+The project achieves both technical excellence and collaborative, business-oriented data quality management.</p>
+   <img src="images/banking-step119.png" alt="Step 66 Screenshot">
+  </section>
+</div>
+<div class="content-section">
+  <section>
+    <h2>
+
+Step 79:  Scenario 9  Dim_Borrower: Transforming Raw Applicants into Trusted Analytics Gold
+</h2>
+     <p>After the rigorous ETL staging process—where raw mortgage records are validated, cleansed, and filtered for quality—the journey continues into the core of  Mortgage_OLAP star schema, highlighted here by the creation and population of the Dim_Borrower table. As seen in your screenshot, this foundational dimension gives each borrower a unique BorrowerKey and organizes all essential details: SSN, first and last names, email, phone, city, and state. This isn’t just a clean data repository; it’s the golden reference for the entire data warehouse, providing a single, reliable version of truth for every mortgage applicant. With this carefully curated table, business users and analysts gain the power to break down loan trends by region, demographic profile, or even connect borrower insights seamlessly to loans, properties, and time periods. The result is easy segmentation, integrity-assured joins to transactional facts, and truly actionable BI—free from the inconsistencies and duplications that often plague raw source data. Thanks to the upstream ETL process, only validated and de-duplicated records reach Dim_Borrower, ensuring any downstream dashboard or executive report—such as those built from Final_OLAP_Master—is built on high-integrity, business-ready data. In sum, Dim_Borrower marks the turning point where chaotic, fragmented input data is transformed into trustworthy, insight-driving “gold,” anchoring your entire star schema and unlocking analytical excellence in your mortgage data environment.</p>
+   <img src="images/banking-step120.png" alt="Step 66 Screenshot">
+  </section>
+</div>
+<div class="content-section">
+  <section>
+    <h2>
+
+Step 80:  Scenario 9   Dim_Loan: Structuring Mortgage Products for Powerful Analytics
+</h2>
+     <p>Continuing the data warehouse journey beyond staging, the Dim_Loan table emerges as a vital dimension in the Mortgage_OLAP star schema, meticulously organizing each mortgage product for downstream analysis. As illustrated in the screenshot, every record in Dim_Loan receives a unique LoanKey and captures the critical business attributes: Loan_ID, LoanAmount, Purpose (such as Purchase, Construction, Cash-Out Refi), Referral source, and CreditCardAuth status. Each column in this table transforms raw, sometimes inconsistent input into standardized business definitions, ensuring that every fact record—such as a loan application—can be linked to clear, analyzable product details. Dim_Loan empowers your analytics by enabling users to break down key trends: Which loan purposes are most popular? How do approval rates vary by product type or referral source? Are there patterns in loan amounts by product or credit authorization? Thanks to the thorough ETL process, only validated, deduplicated loan records are represented, and their clean organization ensures seamless joins to both fact tables and business dashboards. In this way, Dim_Loan acts as the definitive catalog of mortgage products in your star schema, anchoring performance monitoring and strategic insight throughout your reporting environment.</p>
+   <img src="images/banking-step121.png" alt="Step 66 Screenshot">
+  </section>
+</div>
+
+<div class="content-section">
+  <section>
+    <h2>
+
+Step 81:  Scenario 9   Dim_Property: Mapping Real Estate for Deeper Mortgage Intelligence
+</h2>
+     <p>As the data warehousing process advances beyond staging and cleansing, the Dim_Property table stands out as a crucial dimension in the Mortgage_OLAP star schema. The screenshot perfectly illustrates how each property is given a unique PropertyKey and described by essential attributes: Property_ID, full Address, City, State, Zip code, as well as the responsible AgentName and AgentPhone. By transforming previously scattered or inconsistent property data into an organized reference table, Dim_Property enables robust analytics on location patterns, property values, and the performance of individual agents or regions. Business users can now easily answer key questions: Which cities or neighborhoods drive the most mortgage activity? How do agent outcomes vary across regions? Are certain property markets correlated with specific loan types or borrower profiles? Thanks to upstream ETL validation, only cleansed, high-quality addresses and agent records are included, facilitating trustworthy joins with fact tables and producing confident, geography-driven reports and dashboards. In essence, Dim_Property creates a unified map of the real estate universe at the heart of your mortgage data—empowering everything from market trend analysis to agent benchmarking and regional growth strategies.</p>
+   <img src="images/banking-step122.png" alt="Step 66 Screenshot">
+  </section>
+</div>
+<div class="content-section">
+  <section>
+    <h2>
+
+Step 82:  Scenario 9   Fact_Financials: Centralizing Every Key Mortgage Transaction</h2>
+     <p>At the center of your Mortgage_OLAP star schema stands the Fact_Financials table, acting as the heartbeat of analytical reporting and the foundation for every meaningful mortgage insight. As shown in the screenshot, each financial transaction is assigned a unique Financial_Key and precisely links to its surrounding context via the Loan_Key, Borrower_Key, and Property_Key, encapsulating the relationship between borrowers, loan products, and properties. Alongside these links, Fact_Financials captures the critical numeric measures: Loan_Date, MonthlyIncome, LoanAmount, and Purchase Price. This combination empowers rapid, powerful aggregation and drill-down across any dimension imaginable—analysts can instantly answer questions like “What is the total loan volume by city for any given quarter?”, “How do average borrower incomes compare by loan purpose or region?”, or “What trends exist in property purchase prices by state or agent?” Thanks to the careful ETL process that populates only clean, matched rows, Fact_Financials ensures accuracy and integrity in every summary and dashboard, driving trusted, data-driven decisions across the business. In essence, this table transforms a chaotic mass of financial events into a single, analyzable structure—the centerpiece of star schema analytics in your mortgage data warehouse.</p>
+   <img src="images/banking-step123.png" alt="Step 66 Screenshot">
+  </section>
+</div>
+<div class="content-section">
+  <section>
+    <h2>
+
+Step 83:  Scenario 9   Fact_Mortgage_Applications: The Analytical Core of Mortgage Activity</h2>
+     <p>Completing the star schema journey, the Fact_Mortgage_Applications table serves as the analytical powerhouse of the Mortgage_OLAP data warehouse. As shown in the screenshot, each record is identified by a unique FactKey and connected to its dimensional context through keys for borrower, property, and loan—seamlessly linking every measure to the who, what, and where of each application. This table gathers all the essential metrics for business insight: detailed financials such as MonthlyIncome, Bonuses, Commission, OtherIncome, and asset balances in Checking, Savings, RetirementFund, and MutualFund. Additional fields like YearsAtThisAddress and a default RecordCount (for easy aggregations) round out a truly robust fact structure. Thanks to upstream ETL validation, only clean, trusted application facts are loaded here, making every report, trend analysis, and dashboard both accurate and actionable. Analysts can quickly answer essential questions such as “What is the average income and asset mix for approved borrowers by city?”, “How long do borrowers tend to reside at their current address?”, or “What combinations of financial factors most impact loan decisions?” Ultimately, Fact_Mortgage_Applications is the central hub where all cleansing, transformation, and dimensional modeling efforts culminate—powering reliable analytics and business intelligence at the heart of your mortgage data strategy.</p>
+   <img src="images/banking-step124.png" alt="Step 66 Screenshot">
+  </section>
+</div>
+<div class="content-section">
+  <section>
+    <h2>
+
+Step 84:  Scenario 9   Bringing It All Together: The Unified Star Schema in Action</h2>
+     <p>This screenshot perfectly captures the power and completeness of your Mortgage_OLAP data warehouse, showcasing each core table working together in harmony. The dimension tables—Dim_Borrower, Dim_Loan, and Dim_Property—provide rich business context, detailing each borrower’s profile, every loan’s terms, and all relevant property attributes. The fact tables—Fact_Financials and Fact_Mortgage_Applications—sit at the analytical core, connecting to their respective dimensions through surrogate keys and storing every key transaction, financial measure, and mortgage application metric. Finally, the Final_OLAP_Master view synthesizes these facts and dimensions, offering a consolidated, reporting-ready dataset for dashboards, trend analysis, and executive decision-making. The result is a data warehouse where every row can be traced from raw, validated detail to ready-for-reporting insight—enabling segmentation by region and agent, analysis by borrower profile or financial strength, and discovery of trends across time and geography. This unified star schema turns raw mortgage data into a strategic asset, driving efficiency, clarity, and high-impact business intelligence across your organization.</p>
+   <img src="images/banking-step125.png" alt="Step 66 Screenshot">
+  </section>
+</div>
+<div class="content-section">
+ <section>
+    <h2>
+
+Step 85:  Scenario 10   Laying the Foundation: Creating a New SSRS Report Server Project from Scratch</h2>
+     <p>Embarking on the reporting phase of your data warehouse journey begins with building a solid foundation in SSRS (SQL Server Reporting Services). As shown in the screenshot, the process starts right from Visual Studio. First, launch Visual Studio and select Create new project... from the start page, signaling the beginning of the reporting solution. In the "Create a new project" dialog, navigate to the Business Intelligence category and expand Reporting Services, where you’ll choose Report Server Project. This template sets the stage for building sophisticated, interactive reports that will bring the Mortgage_OLAP star schema to life. Confirm that you’re creating an empty Report Server project—ensuring maximum flexibility for custom report design. Once named and finalized, the SSRS project environment is ready, providing the platform to connect to the data warehouse, define datasets, craft compelling dashboards, and deliver business insights to the stakeholders. This crucial step transitions your work from a foundation of well-modeled data to a dynamic reporting solution, unlocking analytic power for the organization.</p>
+   <img src="images/banking-step126.png" alt="Step 66 Screenshot">
+  </section>
+</div>
+<div class="content-section">
+ <section>
+    <h2>
+Step 85:  Scenario 10   Connecting to Your Data: Adding a Shared Data Source in SSRS</h2>
+     <p>To enable your SSRS reports to retrieve and visualize live data from the Mortgage_OLAP warehouse, you first need to establish a shared data source. As shown in the screenshot, <br><span style="color: rgb(304, 0, 0);"><strong> This is accomplished within Solution Explorer:</strong></span><br>
+
+<span style="color: rgb(250, 0, 250);"><strong><span>( 1)</span></strong></span> Right-click the Shared Data Sources folder (Step 1) inside your project.<br> <span style="color: rgb(250, 0, 250);"><strong><span>( 2) </span></strong></span> 
+Choose Add, (step 2) <br><span style="color: rgb(250, 0, 250);"><strong><span> ( 3)</span></strong></span>
+Click New Item in the dialog that appears(step 3) <span style="color: rgb(250, 0, 250);"><strong><span><br></span></strong></span>
+By completing these steps, It create a central connection object that points all the reports and datasets to the correct SQL Server database. This shared data source ensures that every report—whether analyzing borrower trends, loan details, or property metrics—is powered by consistent, up-to-date information from the Mortgage_OLAP star schema. This initial setup is essential for the reliability, maintainability, and accuracy of all future reporting, laying the groundwork for dashboards, visualizations, and business analytics driven by the curated warehouse data.</p>
+
+   <img src="images/banking-step127.png" alt="Step 66 Screenshot">
+  </section>
+</div>
+<div class="content-section">
+ <section>
+    <h2>
+Step 86:  Scenario 10   Naming and Creating Your SSRS Data Source</h2>
+     <p>Continuing from the previous step, after initiating the process to add a new data source, you’ll see the "Add New Item" window appear. As shown in your screenshot, follow these steps:<br>
+
+<span style="color: rgb(250, 0, 250);"><strong><span>Select "Data Source" </span></strong></span>from the available item types (Step 1). This tells SSRS you are adding a new source for database connections, not a report layout or dataset yet.<br>
+<span style="color: rgb(250, 0, 250);"><strong><span></span>Rename Your Data Source </span></strong></span>for clarity and best practices (Step 2). In the Name field at the bottom, enter a descriptive name like dsMortgageOLAP. This makes it easy to identify this data source as your central connection for all mortgage analytics.<br>
+<span style="color: rgb(250, 0, 250);"><strong><span>Click "Add" </span></strong></span>to finalize creation of your shared data source (Step 3).<br>
+By performing these actions, It establish a clear, reusable, and well-labeled path between the SSRS project and the underlying Mortgage_OLAP warehouse. This paves the way for consistent, reliable data access as you build and deploy advanced data visualizations and business reports.</p>
+
+   <img src="images/banking-step128.png" alt="Step 66 Screenshot">
+  </section>
+</div>
+<div class="content-section">
+ <section>
+    <h2>
+Step 87:  Scenario 10   Configuring and Connecting the Shared Data Source</h2>
+     <p>After adding and naming your data source, the next step is to establish the actual connection to your Mortgage_OLAP database. Your screenshot illustrates this workflow:<br>
+
+<span style="color: rgb(250, 0, 250);"><strong><span>(Step 1). Double-click the new shared data source </span></strong></span> (e.g., dsMortgageOLAP) in Solution Explorer to open its properties <br>
+<span style="color: rgb(250, 0, 250);"><strong><span>(Step 2). Confirm or update the name if needed </span></strong></span>and ensure the data source type is set to Microsoft SQL Server .<br>
+<span style="color: rgb(250, 0, 250);"><strong><span>(Step 3). Click the Build... button </span></strong></span>to open the connection properties dialog.<br>
+<span style="color: rgb(250, 0, 250);"><strong><span>(Step 4). In the dialog, select or enter the Server name </span></strong></span>hosting your Mortgage_OLAP database.<br>
+<span style="color: rgb(250, 0, 250);"><strong><span>(Step 5). Choose an authentication method </span></strong></span>—typically, Windows Authentication for most environments.<br>
+<span style="color: rgb(250, 0, 250);"><strong><span>(Step 6). Select or enter your database name </span></strong></span>(e.g., Mortgage_OLAP).<br>
+<span style="color: rgb(250, 0, 250);"><strong><span>(Step 7). Click OK </span></strong></span>to save your connection.
+By completing these steps, you've successfully connected your SSRS shared data source to the actual SQL Server Mortgage_OLAP database. Now, every report in your project can reliably access the warehouse—ensuring consistent, up-to-date data for visualizations, KPIs, and business insights. This configuration is the backbone of trust and reliability in your entire SSRS reporting environment.
+
+</p>
+
+   <img src="images/banking-step129.png" alt="Step 87 Screenshot">
+  </section>
+</div>
+<div class="content-section">
+ <section>
+    <h2>
+Step 88:  Scenario 10   Building Reusable Data Logic: Adding a Shared Dataset in SSRS</h2>
+     <p>Once the shared data source is connected to the Mortgage_OLAP warehouse, the next key step is to create shared datasets—reusable queries that supply data for one or more reports. As shown in the screenshot, this is done easily within Solution Explorer.<br>
+
+<span style="color: rgb(250, 0, 250);"><strong><span>Right-click the Shared Datasets folder in the SSRS project to open the context menu.</span></strong></span><br>
+<span style="color: rgb(250, 0, 250);"><strong><span>Hover over Add.</span></strong></span><br>
+<span style="color: rgb(250, 0, 250);"><strong><span>In the submenu, choose New Item... to begin defining new query logic.</span></strong></span><br>
+This step allows you to centralize SQL queries or stored procedures that fetch business-critical data—like loan summaries, borrower demographics, or property metrics—so that multiple reports and dashboards can be consistently built on the same logic. By creating shared datasets, you enforce standardization, reduce duplication, and simplify future maintenance throughout your reporting solution. This practice ensures every SSRS report pulls directly from cleansed, curated warehouse tables, empowering reliable analysis for business users.
+</p>
+
+   <img src="images/banking-step130.png" alt="Step 88 Screenshot">
+  </section>
+</div>
+<div class="content-section">
+ <section>
+    <h2>
+Step 89:  Scenario 10   Building Reusable Data Logic: Adding a Shared Dataset in SSRS</h2>
+     <p>Continuing from adding a new shared dataset, the next window guides you through the dataset definition process. As your screenshot shows:<br>
+
+<span style="color: rgb(250, 0, 250);"><strong><span>Select "Dataset" </span></strong></span>from the item list (Step 1). This tells SSRS that you are adding a query or stored procedure to supply data for reports.<br>
+<span style="color: rgb(250, 0, 250);"><strong><span>Rename the Dataset for clarity and effective project management (Step 2).</span></strong></span> In the Name field at the bottom, enter a descriptive name such as dsMainDashboard.rdl. This ensures you can instantly identify the dataset’s purpose and usage across multiple reports.<br>
+<span style="color: rgb(250, 0, 250);"><strong><span>Click "Add" (Step 3) to finalize creation and move forward to defining query logic.</span></strong></span><br>
+By performing these actions, you’re establishing a reusable dataset that can be shared safely with multiple SSRS reports. Naming your dataset clearly guarantees consistent usage and makes ongoing maintenance straightforward. Now your reporting solution is equipped to pull trusted, centralized data directly from your Mortgage_OLAP model for sophisticated analytics and business visuals.
+</p>
+
+   <img src="images/banking-step131.png" alt="Step 89 Screenshot">
+  </section>
+</div>
+<div class="content-section">
+ <section>
+    <h2>
+Step 90:  Scenario 10  Configuring the Shared Dataset: Linking to Data Source and Defining Logic</h2>
+     <p>After naming and adding your shared dataset, the next essential step is configuring its data connection and defining the logic that powers your reports. As shown in the screenshot:<br>
+
+<span style="color: rgb(250, 0, 250);"><strong><span>Set the Dataset Name</span></strong></span> (e.g., dsMainDashboard) to clearly indicate this dataset’s use and contents.<br>
+<span style="color: rgb(250, 0, 250);"><strong><span></span>Select the Data Source</span></strong></span> The previously created (e.g., dsMortgageOLAP), ensuring the dataset is connected to the central Mortgage_OLAP warehouse.<br>
+<span style="color: rgb(250, 0, 250);"><strong><span>Choose Query Type</span></strong></span> by selecting “Stored Procedure,” which is a best practice for reusability and security.<br>
+<span style="color: rgb(250, 0, 250);"><strong><span>Enter or select the stored procedure name</span></strong></span> (for example, proc_LoansProcessed_ToDate). This stored procedure encapsulates the logic for fetching or aggregating data—making the report easy to maintain and optimize.<br>
+<span style="color: rgb(250, 0, 250);"><strong><span>Click "OK"</span></strong></span> to save and finalize your shared dataset setup.<br>
+By completing these actions, the guarantee that the dataset consistently retrieves the required metrics and detail directly from the curated, trusted warehouse—paving the way for robust, accurate, and interactive business reporting in SSRS.
+</p>
+
+   <img src="images/banking-step132.png" alt="Step 90 Screenshot">
+  </section>
+</div>
+<div class="content-section">
+ <section>
+    <h2>
+Step 91:  Scenario 10  Creating a New Report in SSRS</h2>
+     <p>With your shared data sources and datasets in place, you’re now ready to build your first report. As the screenshot shows, in Solution Explorer:<br>
+
+<span style="color: rgb(250, 0, 250);"><strong><span>Right-click the Reports folder</span></strong></span> to open the context menu (Step 1).<br>
+<span style="color: rgb(250, 0, 250);"><strong><span></span>Hover over Add and select New Item...</span></strong></span> (Step 2).<br>
+<span style="color: rgb(250, 0, 250);"><strong><span>Click on New Item...</span></strong></span> to continue (Step 3).<br>
+This process initiates the creation of a brand new, custom-built report in the SSRS project. By following these steps, set up a new report file that can draw from centrally managed data sources and datasets—guaranteeing data consistency, reusability, and easy maintenance across all your business intelligence deliverables.
+</p>
+
+   <img src="images/banking-step133.png" alt="Step 91 Screenshot">
+  </section>
+</div>
+<div class="content-section">
+ <section>
+    <h2>
+Step 92:  Scenario 10  Creating and Naming a New SSRS Report</h2>
+     <p>The next stage in the reporting journey is to create a specific report file for analysis. As illustrated in the screenshot:<br>
+
+<span style="color: rgb(250, 0, 250);"><strong><span>Select "Report" </span></strong></span>from the list of new item templates (Step 1). This launches a fresh, blank report canvas in the SSRS project.<br>
+<span style="color: rgb(250, 0, 250);"><strong><span>Rename the Report</span></strong></span> in the Name field at the bottom (Step 2). Use a clear and descriptive title such as Loan to Date By Age Group.rdl so you and other users can instantly identify the report’s purpose.<br>
+<span style="color: rgb(250, 0, 250);"><strong><span>Click "Add"</span></strong></span> (Step 3) to generate the new report file and open it for editing.<br>
+By following these steps, it ensures the SSRS project remains organized, with well-named report files that make maintenance, collaboration, and navigation simple. This sets the groundwork for building visualizations and dashboards that connect the business users directly to insights from the Mortgage_OLAP warehouse.</p>
+
+   <img src="images/banking-step134.png" alt="Step 92 Screenshot">
+  </section>
+</div>
+<div class="content-section">
+ <section>
+    <h2>
+Step 93:  Scenario 10  Ready for Design: All Core SSRS Components Created</h2>
+     <p>With all foundational elements now established the shared data source, shared dataset, and new report the SSRS report project is fully set up and ready for design work. As illustrated in the screenshot:<br>
+
+<span style="color: rgb(250, 0, 250);"><strong><span></span>The Report Data </strong></span>pane lists all the essentials: built-in fields, parameters, images, data sources, and datasets—everything ready to be dragged into the report layout.<br>
+<span style="color: rgb(250, 0, 250);"><strong><span></span>The blank Design</strong></span> surface awaits the creativity, where you’ll drag tables, charts, and other objects to build the Mortgage_OLAP analytics reports.<br>
+<span style="color: rgb(250, 0, 250);"><strong><span></span>In the Solution Explorer, you can see at a glance that your key project items are in place:</strong></span><br>
+<span style="color: rgb(100, 50, 247);"><strong></strong>The shared data source (dsMortgageOLAP.rds),</span><br>
+<span style="color: rgb(100, 50, 247);"><strong></strong>The shared dataset (dsMainDashboard.rsd),</span><br>
+<span style="color: rgb(100, 50, 247);"><strong></strong>And  new report (e.g., Report1.rdl or Loan to Date By Age Group.rdl)—all clearly organized and ready for use.</span><br>
+Now, it is ready to start actual report design. Begin by bringing in fields from the dataset, adding tables or charts, and crafting the visualizations that will transform the warehouse data into actionable insights for end users. This marks the transition from setup to building the reports that truly drive business intelligence in your organization.</p>
+
+   <img src="images/banking-step135.png" alt="Step 93 Screenshot">
+  </section>
+</div>
+<div class="content-section">
+ <section>
+    <h2>
+Step 94:  Scenario 10  Connecting Your Report to the Shared Data Source</h2>
+     <p>Now that the report file is created, the next step is to connect it to the shared data source for seamless access to the Mortgage_OLAP warehouse. As shown in the screenshot:<br>
+
+<span style="color: rgb(250, 0, 250);"><strong></strong>In the Report Data pane</span></strong>, right-click on Data Sources and select Add Data Source.<br>
+<span style="color: rgb(250, 0, 250);"><strong><span></span>In the Data Source Properties</strong></span> window, give the data source a clear name (e.g., DataSource1).<br>
+<span style="color: rgb(250, 0, 250);"><strong><span></span>Select Use shared data source reference </strong></span>and choose the shared data source (dsMortgageOLAP) from the dropdown.<br>
+<span style="color: rgb(250, 0, 250);"><strong><span></span>Click OK </strong></span>to save and apply the connection settings.<br>
+This crucial step ensures that the report draws from the same reliable, centrally configured data source as the rest of the SSRS project. By referencing the shared data source, guarantee consistent, secure, and easily maintainable access to all mortgage analytics data for every report you create.</p>
+
+   <img src="images/banking-step136.png" alt="Step 94 Screenshot">
+  </section>
+</div>
+<div class="content-section">
+ <section>
+    <h2>
+Step 95:  Scenario 10  Adding and Configuring a Dataset for Your Report</h2>
+     <p>With the report now linked to the centralized data source, the next step is to define a dataset—the actual data retrieval logic for the report. As illustrated in the screenshot:<br>
+
+<span style="color: rgb(250, 0, 250);"><strong><span></span>In the Report Data pane</strong></span>, right-click Datasets and select to add a new dataset.<br>
+<span style="color: rgb(250, 0, 250);"><strong><span></span>In the Dataset Properties</strong></span> window, provide a clear name for the dataset (e.g., DataSet1).<br>
+<span style="color: rgb(250, 0, 250);"><strong><span></span>Select Use a dataset embedded in my report</strong></span> (rather than a shared dataset) to keep this query logic specific to the current report.<br>
+<span style="color: rgb(250, 0, 250);"><strong><span></span>Choose the connected data source</strong></span> (e.g., DataSource1).<br>
+<span style="color: rgb(250, 0, 250);"><strong><span></span>Under Query type</strong></span>, select Text.<br>
+<span style="color: rgb(250, 0, 250);"><strong><span></span>Paste the SQL query</strong></span> into the Query box. This query should be tailored to produce the results required for your report’s visualizations and insights.<br>
+<span style="color: rgb(250, 0, 250);"><strong><span></span>Use Query Designer</strong></span> if you want a visual way to build your SQL, or click OK when finished.
+By completing these steps, it enable your report to execute a focused query against the star schema and present precisely the analytics or details the users need. This is where the customize each report’s data foundation, unlocking powerful data storytelling capabilities in SSRS.</p>
+
+   <img src="images/banking-step137.png" alt="Step 95 Screenshot">
+  </section>
+</div>
+<div class="content-section">
+ <section>
+    <h2>
+Step 96:  Scenario 10   Inserting a Chart Visualization into SSRS Report</h2>
+     <p>With the report canvas ready and dataset configured, it’s time to add a visual element that transforms the raw data into actionable business insight. As the screenshot demonstrates:<br>
+
+<span style="color: rgb(250, 0, 250);"><strong><span></span>Right-click the white (blank) area of the report body (Step 1).</strong></span><br>
+<span style="color: rgb(250, 0, 250);"><strong><span></span>In the context menu, select Insert (Step 2).</strong></span><br>
+<span style="color: rgb(250, 0, 250);"><strong><span></span>From the Insert submenu, choose Chart (Step 3).</strong></span><br>
+<span style="color: rgb(250, 0, 250);"><strong><span></span>After selecting Chart, you’ll be able to drag and drop the chart type you prefer (such as column, bar, line, or pie graph), and then configure it to display data from the dataset.</strong></span><br>
+This is the moment where analytics becomes visible—enabling users to easily interpret trends, compare values, and make data-driven decisions from the Mortgage_OLAP warehouse.</p>
+
+   <img src="images/banking-step138.png" alt="Step 96 Screenshot">
+  </section>
+</div>
+<div class="content-section">
+ <section>
+    <h2>
+Step 97:  Scenario 10   Inserting a Chart Visualization into SSRS Report</h2>
+     <p>After inserting a chart onto the report’s design surface, the next step is to connect the actual data fields to the chart so it displays meaningful analytics. As the screenshot illustrates:<br>
+
+<span style="color: rgb(250, 0, 250);"><strong><span></span>Click once inside the chart area</strong></span> to activate the "Chart Data" window (Step 1)—this window is where you define what the chart will display.<br>
+<span style="color: rgb(250, 0, 250);"><strong><span></span>Drag and drop fields</strong></span> from the dataset (e.g., AgeGroup, Period, LoanCount) directly into the appropriate zones of the “Chart Data” pane (Step 2):<br>
+<span style="color: rgb(100, 50, 247);"><strong></strong>Drop numeric measure fields </span>such as LoanCount into the Values area.<br>
+<span style="color: rgb(100, 50, 247);"><strong></strong>Drop descriptive or category fields</span></strong> such as AgeGroup into Category Group and Period into Series Groups as required.<br>
+<span style="color: rgb(250, 0, 250);"><strong><span></span>As you assign data fields,</strong></span> the chart updates to visualize your specified insight—enabling dynamic, interactive reporting.
+By completing this step,  fully bind the Mortgage_OLAP warehouse data to the SSRS chart, turning raw data into compelling, visual business intelligence for your users.</p>
+
+   <img src="images/banking-step139.png" alt="Step 97 Screenshot">
+  </section>
+</div>
+<div class="content-section">
+ <section>
+    <h2>
+Step 98:  Scenario 10    Formatting and Customizing Your SSRS Chart Visualization</h2>
+     <p>With your data-driven chart on the report canvas, you’re ready to transform raw visualizations into polished, presentation-ready insights. As shown in your screenshot, both basic and advanced formatting can be applied:<br>
+
+<span style="color: rgb(250, 0, 250);"><strong><span></span>Chart Title:</strong></span>
+
+Click on the chart’s title (or use the Chart Title tab/box above the chart) to select it.
+Use the Properties pane (bottom right) to format the font (family, size, color, style), border, alignment, and other style settings for the title.
+You can also type directly to edit the chart’s main heading for clarity.<br>
+<span style="color: rgb(250, 0, 250);"><strong><span></span>Axis Labels:</strong></span>
+
+Tap (single-click) the category axis labels (for example, the A–F groups shown).
+Right-click and select Show Axis Title to add or format axis labels.
+Axis titles can also be formatted for font, color, and orientation (vertical/horizontal).<br>
+<span style="color: rgb(250, 0, 250);"><strong><span></span>Legend and Other Chart Elements:</strong></span>
+
+Tap and right-click the chart’s legend area.
+Choose Legend Properties to move the legend (top, bottom, left, right…) or customize the background, font, borders, etc.
+You can also right-click series bars, data labels, gridlines, and other chart elements for further formatting options (e.g., colors, tooltips, 3D effects, marker styles).<br>
+<span style="color: rgb(250, 0, 250);"><strong><span></span>Other Chart Formatting Steps:</strong></span>
+
+Change the chart type at any time by right-clicking the chart and selecting Change Chart Type—switch between column, bar, line, pie, and more.
+Add data labels, adjust grouping, or format data values through the Chart Data window and context menus for each visual part.
+By taking these steps, you create visually compelling, clear, and professional reports. Every detail—from colors to axis titles and legend positions—guides business users toward deeper insights and data-driven decisions.
+
+</p>
+
+   <img src="images/banking-step140.png" alt="Step 98 Screenshot">
+  </section>
+</div>
+<div class="content-section">
+ <section>
+    <h2>
+Step 99:  Scenario 10    The Finished Product: A Polished SSRS Chart for Business Insight</h2>
+     <p>Now, after configuring the datasets and fine-tuning chart formatting, the SSRS report delivers professional, business-friendly visuals. As shown in the final chart:<br>
+
+<span style="color: rgb(250, 0, 250);"><strong><span>Clear, Bold Title:</strong></span> "Loans To Date By Age Group" makes the focus of the chart unmistakable.<br>
+<span style="color: rgb(250, 0, 250);"><strong><span>Grouped Bar Visualization:</strong></span> Distinct color bars represent different periods (YearToDate, MonthToDate, WeekToDate) for each age group (<=25, 26–35, 36–45, 46+), enabling side-by-side comparison.<br>
+<span style="color: rgb(250, 0, 250);"><strong><span>Fully Labeled Axes:</strong></span> The Y-axis is clearly labeled for loan counts, while the X-axis categorizes age groups and provides an axis title for context.<br>
+<span style="color: rgb(250, 0, 250);"><strong><span>Legend Customization:</strong></span> Each series is color-coded and labeled in a dedicated legend below the chart, making the data easy to decode at a glance.<br>
+<span style="color: rgb(250, 0, 250);"><strong><span>Professional Formatting:</strong></span> Consistent fonts, spacing, and colors ensure the visualization is crisp, engaging, and easy to present or interpret.<br>
+This completed, formatted chart marks the culmination of the SSRS reporting project—transforming Mortgage_OLAP warehouse data into actionable business insights, ready to support key decisions and drive real organizational value.
+
+</p>
+
+   <img src="images/banking-step141.png" alt="Step 99 Screenshot">
+  </section>
+</div>
+<div class="content-section">
+ <section>
+    <h2>
+Step 100:  Scenario 10    APPLY THE SAME STEPS FOR RACE-BASED CHART</h2>
+     <p><span style="color: rgb(250, 0, 250);"><strong><span></span>To create the “Loans To Date by Race” chart,</strong></span> simply follow all the same steps I used for the “Loans To Date by Age Group” chart above. Every stage—from inserting and binding the chart, to formatting the title, axes, colors, and legend—applies in exactly the same way. Keep in mind that the dataset query is different for each report, so you must ensure you use a dataset specific to summarizing loan counts by race and period for this visualization. This approach ensures you achieve a clear, professional visualization of loan distribution by race, just as I did for age groups. As shown in the image, the chart displays loan counts for each race category (such as White, African American, Pacific Islander, and others), with colored bars representing different periods like MonthToDate, WeekToDate, and YearToDate, making it easy to compare loan distribution across races at a glance.
+</p>
+
+   <img src="images/banking-step153.png" alt="Step 100 Screenshot">
+  </section>
+</div>
+<div class="content-section">
+ <section>
+    <h2>
+Step 101:  Scenario 10    APPLY THE SAME STEPS FOR SEX-BASED CHART</h2>
+     <p><span style="color: rgb(250, 0, 250);"><strong><span></span>To create the “Loans To Date by Sex” chart,</strong></span> simply follow all the same steps I used for the “Loans To Date by Age Group” chart above. Every stage—from inserting and binding the chart, to formatting the title, axes, colors, and legend—applies in exactly the same way. Keep in mind that the dataset query is different for each report, so you must use a dataset specifically written to summarize loan counts by sex and period for this visualization. This approach ensures you achieve a clear, professional visualization of loan distribution by sex, just as I did for age groups. As shown in the image, the chart displays loan counts for each sex category (such as Male, Female, and others), with colored bars representing different periods like MonthToDate, WeekToDate, and YearToDate, making it easy to compare loan distribution across sexes at a glance.
+</p>
+
+   <img src="images/banking-step154.png" alt="Step 101 Screenshot">
+  </section>
+</div>
+<div class="content-section">
+ <section>
+    <h2>
+Step 102:  Scenario 10   LOANS TO DATE BY MARITAL STATUS CHART</h2>
+     <p><span style="color: rgb(250, 0, 250);"><strong><span></span>To create the “Loans To Date by Marital Status” chart,</strong></span> simply follow the same charting and formatting steps as in previous reports, while making sure this report uses a unique dataset query specific to marital status. For this visualization, write a query that groups and counts loan data by Marital Status and by period (MonthToDate, WeekToDate, YearToDate), ensuring the dataset provides the figures needed for this breakdown. After building your dataset, insert a stacked column chart, assign the Marital Status field to the category axis, periods to the series, and loan counts to the values. Format the chart’s title, axes, legend, and data labels so the distribution is clear and easy to interpret. As shown in the image, this approach lets us quickly compare loan activity across marital status categories, with each colored segment representing a different time period. In this chart, the “series number” refers to the grouping by Marital Status—meaning each cluster or column on the chart indicates a different marital status category (such as Divorced, Married, Single, Unknown, or Widowed), making the segmentation of your data immediately visible. Always remember, the dataset query for the marital status chart is tailored just for this analysis and is distinct from queries used in the other chart reports.
+
+
+</p>
+
+   <img src="images/banking-step156.png" alt="Step 102 Screenshot">
+  </section>
+</div>
+<div class="content-section">
+ <section>
+    <h2>
+Step 103:  Scenario 10    LOAN TO DATE PIE CHART REPORT</h2>
+     <p><span style="color: rgb(250, 0, 250);"><strong><span></span>To create the “Loan to Date” pie chart report,</strong></span> simply follow the same visualization and formatting steps I used for previous charts, while making sure that each report is built on its own distinct dataset query. For this pie chart, We must write a dedicated query that aggregates loan counts specifically by period—for example, by selecting and grouping data for MonthToDate, WeekToDate, and YearToDate. Once your dataset returns the correct summary values, insert the pie chart into the report, bind the corresponding fields, and format the chart’s title, colors, legend, and data labels for a clear professional result. As shown in the image, the pie chart visually displays the proportion and actual counts of loans for each period segment, making it easy to compare the relative and absolute loan volumes at a glance. Remember, the dataset query for this overall loan summary should be tailored to this chart’s requirements, and is different from the queries used for age-based, sex-based, or race-based reports.
+</p>
+
+   <img src="images/banking-step155.png" alt="Step 103 Screenshot">
+  </section>
+</div>
+<div class="content-section">
+ <section>
+    <h2>
+Step 104:  Scenario 10     Matrix Report Setup: Creating a Shared Data Source for the Full Transactional Database</h2>
+     <p>For matrix reports that require access to all transactional data—not just data in the OLAP warehouse—you’ll need to connect the SSRS project to the main operational database. In the screenshot, here’s how the properly create a new shared data source for this purpose:<br>
+
+<span style="color: rgb(250, 0, 250);"><strong><span>In Solution Explorer</strong></span>, right-click the Shared Data Sources folder and choose to add a new data source (Step 1).<br>
+<span style="color: rgb(250, 0, 250);"><strong><span>Name this data source</strong></span> (e.g., Mortgage0DataSource) so it’s clear this connects to the entire transactional database, not just OLAP (Step 3).<br>
+<span style="color: rgb(250, 0, 250);"><strong><span>Set the Type to "Microsoft SQL Server" (Step 4).</strong></span><br>
+<span style="color: rgb(250, 0, 250);"><strong><span>Click Build... (Step 5) to start the Connection Properties dialog.</strong></span><br>
+<span style="color: rgb(250, 0, 250);"><strong><span>In the pop-up</strong></span>, set your Server name (Step 6) and choose the correct database (for example, Mortgage0 instead of Mortgage_OLAP for full data access; Step 7).<br>
+<span style="color: rgb(250, 0, 250);"><strong><span>Use Windows Authentication</strong></span> for secure connection settings.<br>
+<span style="color: rgb(250, 0, 250);"><strong><span>Click OK </strong></span>(Step 8 in the dialog, then Step 9 in the data source window) to save.<br>
+Why this setup?<br>
+The Mortgage0DataSource connects to the main source-of-truth database (Mortgage0), which contains all core data tables required for comprehensive matrix reports. In contrast, the OLAP warehouse (Mortgage_OLAP) usually holds a dimensional model for aggregated analytics and may not contain all underlying transaction-level data or all required tables/fields.
+
+Best Practice:
+Always name your shared data sources after their actual database targets (Mortgage0DataSource, MortgageOLAPDataSource) to make report maintenance and troubleshooting simple and transparent.
+
+
+</p>
+
+   <img src="images/banking-step146.png" alt="Step 104 Screenshot">
+  </section>
+</div>
+<div class="content-section">
+ <section>
+    <h2>
+Step 105:  Scenario 10     Connecting a Matrix Report to the Full Transactional Shared Data Source</h2>
+     <p>When the SSRS report (or matrix) needs access to all detailed tables—and not just the OLAP warehouse—you must link it to the appropriate shared data source. As shown in the screenshot, follow these steps for every report that requires the operational database:<br>
+
+<span style="color: rgb(250, 0, 250);"><strong><span>In the Report Data pane</strong></span>, right-click Data Sources and add (or configure) an entry, e.g., DataSource2.<br>
+<span style="color: rgb(250, 0, 250);"><strong><span>In the Data Source Properties window</strong></span>, give connection a clear name (e.g., DataSource2).<br>
+<span style="color: rgb(250, 0, 250);"><strong><span>Select Use shared data source</strong></span>reference and choose Mortgage0DataSource from the dropdown—this ensures the report is pointed at the main transactional database, which contains all core tables and details (not just the summary/warehouse data).<br>
+<span style="color: rgb(250, 0, 250);"><strong><span>Press OK to save your changes.</strong></span><br>
+Why do this?
+
+The matrix or detail reports (such as “Loan_Details_Matrix.rdl”) need to reflect every data row and the complete set of fields, which only exist in the transactional database.
+The OLAP data source is for summarized/analytical data (star schema); the transactional data source covers every table and every detail.
+Keeping both shared data sources in your project gives you maximum flexibility and allows each report to target the best source for its intended purpose.
+Best Practice:
+Review all the reports in Solution Explorer and set each one’s data source as appropriate (as shown in the screenshot). This disciplined setup ensures data accuracy and keeps the SSRS solution robust and easy to maintain.
+
+
+</p>
+
+   <img src="images/banking-step147.png" alt="Step 105 Screenshot">
+  </section>
+</div>
+<div class="content-section">
+ <section>
+    <h2>
+Step 106:  Scenario 10     Creating a Dataset That Uses the Full Transactional Data Source in an SSRS Matrix</h2>
+     <p>For the matrix report to pull all necessary transaction-level data (not just warehouse aggregates), configure the dataset as shown in the screenshot:<br>
+
+<span style="color: rgb(250, 0, 250);"><strong><span>In the Report Data pane</strong></span>, right-click Datasets and add (or configure) a dataset, e.g., DataSet1.<br>
+<span style="color: rgb(250, 0, 250);"><strong><span>In the Dataset Properties window</strong></span>:<br>
+Provide a clear dataset Name (such as DataSet1).<br>
+Select Use a dataset embedded in my report (for custom, report-specific queries).<br>
+Choose the main transactional data source you configured (DataSource2, which points to Mortgage0DataSource).<br>
+Set the Query type to Text.<br>
+Paste or build the SQL query in the Query box—this query can access all columns and logic needed for your matrix (such as calculated fields, conditions, and joins).
+(Optional) Use the Query Designer or Import to help create or validate your SQL.<br>
+<span style="color: rgb(250, 0, 250);"><strong><span>Click OK</strong></span> to confirm and save the dataset.
+This setup guarantees your matrix can directly access all the raw data from the transactional database, including every dynamic field or filter parameter (Period, Sex, Race, etc.), delivering a powerful and flexible reporting experience for the users.
+
+
+
+
+</p>
+
+   <img src="images/banking-step148.png" alt="Step 106 Screenshot">
+  </section>
+</div>
+<div class="content-section">
+ <section>
+    <h2>
+Step 107:  Scenario 10     Dragging, Dropping, and Formatting Fields in a Matrix/Table Report</h2>
+     <p>After configuring your dataset and parameters, the next step is to visually lay out your report by dragging fields onto the design surface. As shown in the screenshot:<br>
+
+<span style="color: rgb(250, 0, 250);"><strong><span>In the Report Data pane </strong></span>(left), expand your dataset (e.g., DataSet1) to reveal all available fields.<br>
+<span style="color: rgb(250, 0, 250);"><strong><span>Drag and drop fields</strong></span> (like Loan_ID, BorrowerName, ReportMonth, MonthlyIncome, Bonuses, Commission, OtherIncome, Sex, Race, RiskArrow) into the matrix’s columns on the design canvas.<br>
+<span style="color: rgb(250, 0, 250);"><strong><span>The matrix/table </strong></span>control will automatically map each field, organizing both details and any summary (e.g., line totals or groupings) as you build out your report.<br>
+<span style="color: rgb(250, 0, 250);"><strong><span>Adjust header </strong></span>row text and column styles for clarity—make column titles bold, widen columns, or apply background color to emphasize key areas.<br>
+<span style="color: rgb(250, 0, 250);"><strong><span>Use the format options</strong></span> to style your report so it’s visually appealing and easy to read.<br>
+By completing this step, you unite data structure with professional presentation—delivering a powerful report that is both interactive and visually polished. Users can now filter, analyze, and interpret raw loan data with custom styling and instant insights.
+
+
+
+
+
+
+</p>
+
+   <img src="images/banking-step149.png" alt="Step 107 Screenshot">
+  </section>
+</div>
+<div class="content-section">
+ <section>
+    <h2>
+Step 108:  Scenario 10    Adding and Configuring Parameters for Interactive Matrix Reports in SSRS</h2>
+     <p>To make your SSRS matrix reports dynamic and user-friendly, you can add parameters that let users filter and control what data appears. As illustrated in your screenshot:<br>
+
+<span style="color: rgb(250, 0, 250);"><strong><span></span>In the Report Data pane</strong></span>, right-click the desired parameter (for example, Period) and choose Parameter Properties. This opens the settings dialog to configure the parameter.<br>
+<span style="color: rgb(250, 0, 250);"><strong><span></span>On the General tab,</strong></span> set the Name and Prompt fields (good practice to keep these clear and consistent, e.g., both set to "Period").<br>
+<span style="color: rgb(250, 0, 250);"><strong><span></span>Select the appropriate Data type,</strong></span> for your parameter (such as Text, Date/Time, Integer, etc., based on what you want to filter).<br>
+<span style="color: rgb(250, 0, 250);"><strong><span></span>Set additional options,</strong></span> to control parameter behavior (allow blank/null/multiple values, and parameter visibility).<br>
+Configuring parameters in this way empowers report users to interact with your matrix—for example, by selecting different periods, months, or categories—and instantly see the table update. This makes your SSRS reporting solution not only informative but also highly flexible and user-driven, following best practices for professional BI dashboards.
+
+
+</p>
+
+   <img src="images/banking-step142.png" alt="Step 108 Screenshot">
+  </section>
+</div>
+
+<div class="content-section">
+ <section>
+    <h2>
+Step 109:  Scenario 10    Defining Available Values for Report Parameters in SSRS Matrix Reports</h2>
+     <p>To give users intuitive filter choices, we can specify a list of available parameter values. As the screenshot shows, follow these steps:<br>
+
+<span style="color: rgb(250, 0, 250);"><strong><span></span>In the Report Data pane</strong></span>, right-click the Period parameter again and choose Parameter Properties (Step 1).<br>
+<span style="color: rgb(250, 0, 250);"><strong><span></span>Go to the Available Values tab</strong></span> (Step 2).<br>
+<span style="color: rgb(250, 0, 250);"><strong><span></span>Select Specify values</strong></span> (Step 3) so you can manually control the options shown to users.<br>
+<span style="color: rgb(250, 0, 250);"><strong><span></span>Click Add</strong></span> and enter labels and values for each time period (Step 4):<br>
+YearToDate<br>
+MonthToDate<br>
+WeekToDate<br>
+All<br>
+<span style="color: rgb(250, 0, 250);"><strong><span></span>You can rename the "All" option</strong></span> (Step 5) for clarity or to match your dataset logic.<br>
+<span style="color: rgb(250, 0, 250);"><strong><span></span>Click OK </strong></span>(Step 6) to save your settings.<br>
+By doing this, it make it easy for report users to interact with a matrix by selecting from focused, predefined timeframes—ensuring fast, error-free filtering and a professional, guided reporting experience every time.
+
+
+</p>
+
+   <img src="images/banking-step150.png" alt="Step 109 Screenshot">
+  </section>
+</div>
+<div class="content-section">
+ <section>
+    <h2>
+Step 110:  Scenario 10    Creating and Configuring the ‘Sex’ Report Parameter</h2>
+     <p>Just like I did for the Period parameter, I can add and configure further parameters to enable flexible, user-driven reporting. Here’s how to set up a sex/gender filter:<br>
+
+<span style="color: rgb(250, 0, 250);"><strong><span></span>In the Report Data pane</strong></span>, right-click the Sex parameter and select Parameter Properties.<br>
+<span style="color: rgb(250, 0, 250);"><strong><span></span>Under the General tab:</strong></span><br>
+Set both the Name and Prompt fields to "Sex" for clarity and consistency.<br>
+Choose the correct Data type (commonly "Text" for this kind of filter).<br>
+Set the parameter visibility option (most often "Visible" so users can select a value).<br>
+Optionally, allow blank or multiple values if needed for your report’s logic.<br>
+<span style="color: rgb(250, 0, 250);"><strong><span></span>Click OK </strong></span>to save your parameter configuration.<br>
+With this step complete, THE matrix report gains an easy-to-use filter for Sex, letting viewers explore the data across different gender categories. This improves the report’s interactivity and helps users quickly analyze trends or breakdowns specific to their needs.
+
+
+</p>
+
+   <img src="images/banking-step144.png" alt="Step 99 Screenshot">
+  </section>
+</div>
+<div class="content-section">
+ <section>
+    <h2>
+Step 111:  Scenario 10    Defining Available Values for the ‘Sex’ Parameter in SSRS Matrix Reports</h2>
+     <p>To make the “Sex” parameter user-friendly and minimize input errors, define a fixed set of available values. As shown in the screenshot:<BR>
+
+<span style="color: rgb(250, 0, 250);"><strong><span></span>In the Report Data pane</strong></span>, right-click the “Sex” parameter and re-open the Parameter Properties dialog.<br>
+<span style="color: rgb(250, 0, 250);"><strong><span></span>Go to the Available Values tab.</strong></span><br>
+<span style="color: rgb(250, 0, 250);"><strong><span></span>Select Specify values.</strong></span><br>
+<span style="color: rgb(250, 0, 250);"><strong><span></span>Use the Add button to set up the list of valid options:</strong></span>
+For Label and Value, enter Male for one row and Female for another.<br>
+<span style="color: rgb(250, 0, 250);"><strong><span></span>Double-check for accuracy and consistency.</strong></span><br>
+<span style="color: rgb(250, 0, 250);"><strong><span></span>Click OK </strong></span>to finalize the available values.
+Now, users of this Matrix report can filter by “Sex” using a dropdown menu, confidently and efficiently toggling between Male and Female, which makes the SSRS reports more robust and user-friendly.<br>
+<span style="color: rgb(250, 0, 250); font-weight: 900;">
+  <strong>Note:- Do all this steps for the Race and AgeGroup to</strong></span> 
+</p>
+
+   <img src="images/banking-step145.png" alt="Step 111 Screenshot">
+  </section>
+</div>
+<div class="content-section">
+ <section>
+    <h2>
+Step 112:  Scenario 10    Final Preview: Fully Interactive Matrix Report with All Details and Filters</h2>
+     <p>With the data sources, dataset, layout, formatting, and parameters in place, the SSRS report is now fully interactive and ready for business use. The Preview tab, as shown in the screenshot, displays the finished product:<br>
+
+<span style="color: rgb(250, 0, 250);"><strong><span></span>Parameter Filters:</strong></span><br>
+At the top, drop-down menus for Period, Sex, Race, and Age Group let users filter the report by any combination. Selecting "All" in any menu shows every record, while choosing a specific option drills down to just those rows.<br>
+
+<span style="color: rgb(250, 0, 250);"><strong><span>Dynamic, Detailed Data Table:</strong></span><br>
+<ul>
+  <li>Loan_ID</li>
+  <li>BorrowerName</li>
+  <li>ReportMonth</li>
+  <li>MonthlyIncome</li>
+  <li>Bonuses</li>
+  <li>Commission</li>
+  <li>OtherIncome</li>
+  <li>Sex</li>
+  <li>Race</li>
+  <li>RiskArrow <span style="color:orange; font-weight:bold;">(color-coded for instant understanding)</span></li>
+</ul><br>
+<span style="color: rgb(250, 0, 250);"><strong><span></span>Color-Coded Risk Indicator (RiskArrow):</strong></span><br>
+
+<span style="color: red; font-weight: bold;">Red: High Risk</span> — This loan or applicant fails key thresholds (for example, very low income or other high-risk criteria). Immediate attention may be required.<br>
+<span style="color: orange; font-weight: bold;">Yellow: Medium Risk</span> — This loan or applicant falls in a caution range, such as borderline income or moderate risk indicators. Review is recommended.<br>
+<span style="color: green; font-weight: bold;">Green: Low Risk</span> — This loan or applicant meets all desired criteria (e.g., sufficient and stable income). These are generally safe for approval.<br>
+<span style="color: rgb(250, 0, 250);"><strong><span></span>Conditional Formatting:</strong></span><br>
+The RiskArrow column’s colors (Red/Yellow/Green) enable at-a-glance detection of risk levels, helping users quickly spot urgent cases, borderline applicants, and solid loans.<br>
+
+<span style="color: rgb(250, 0, 250);"><strong><span></span>Live Filtering:</strong></span><br>
+Change any parameter and the data instantly updates, making the report both dynamic and interactive.<br>
+
+<span style="color: rgb(250, 0, 250);"><strong><span></span>Professional Styling:</strong></span><br>
+Clear headers, well-organized columns, and bold titles make the report easy to interpret and ready for business decisions.<br>
+
+<span style="color: rgb(250, 0, 250);"><strong><span></span>Summary:</strong></span>
+The final report provides clear, actionable business intelligence. Any user—even without deep technical skills—can confidently identify, filter, and act on risk using the color-coded RiskArrow visual cue, with Red for high risk, Yellow for medium, and Green for low. This delivers both detail and oversight in a single powerful tool.</p>
+
+   <img src="images/banking-step151.png" alt="Step 112 Screenshot">
+  </section>
+</div>
+<div class="content-section">
+ <section>
+    <h2>
+Step 113:  Scenario 10    Flexible Filtering: Example with YearToDate, Female, and African American</h2>
+     <p><span style="color: rgb(250, 0, 250);"><strong><span></span>If you want to focus the analysis on a specific group,</strong></span> such as loans for African American females in the current year, simply set the Period filter to “YearToDate,” select “Female” for Sex, and choose “African American” for Race, while leaving Age Group as “All” or specifying a different group if needed. Instantly, the report updates to display only the results that match your chosen filters, and a clear header appears so know exactly which subset of data we are viewing. The table shows all relevant details—including Loan_ID, BorrowerName, ReportMonth, MonthlyIncome, Bonuses, Commission, OtherIncome, Sex, Race, and the color-coded RiskArrow for quick risk identification. With these filter controls, you can easily manipulate the view to analyze any combination we want—changing period, gender, race, or age group at any time to suit the reporting needs.
+</p>
+
+   <img src="images/banking-step152.png" alt="Step 113 Screenshot">
+  </section>
+</div>
+
+  <div class="content-section">
+  <section>
+    <h2>Final Project Conclusion</h2>
+
+<p>
+
+ <p><span style="color: rgb(250, 0, 250);"><strong><span></span> PROJECT CONCLUSION</strong></span><br>What an incredible journey! This project celebrates the exceptional completion of the Banking Mortgage ETL Solution, where raw, scattered data was transformed into a powerful, unified data warehouse—unlocking a new era of business intelligence for RMG Loan Management. Each report and visualization created in this project stands as a testament to precision engineering, careful dataset design, and a clear vision for actionable analytics. Our process ensured that every insight is not just accurate, but deeply relevant—empowering smarter, faster decisions across the organization.
+
+We’ve moved from complexity and chaos to clarity and confidence, using automation, robust data integration, and rigorous data quality standards. The beautiful SSRS reports and dashboards now make loan analytics accessible, intuitive, and even enjoyable for users at every level. This is more than just technical success; it’s a foundation for long-term innovation and business growth.<br>
+
+ <p><span style="color: rgb(250, 0, 250);"><strong><span></span>Next Up: Healthcare Insurance ETL—A New Frontier</strong></span><br> Inspired by the success of this project, we’re ready to take the next bold step. Soon, we’ll launch the Healthcare Insurance ETL project, where we’ll apply the same advanced strategies to a whole new world of data. Imagine robust pipelines that bring together massive, diverse healthcare datasets—covering provider networks, claims, member enrollment, and compliance—into a single, trusted platform. Our goal: to build a high-performing data warehouse that fuels deep healthcare insights, advanced regulatory reporting, and next-generation analytics for the insurance sector.</p>
+  </nav>
+</main>
+<footer>
+  <button onclick="location.href='dashboard.html';">Back to Dashboard</button>
+  @ 2026 Birhanu Bizuwork. All rights reserved. Redistribution or Copying prohibited without prior written permission.
+</footer>
+</body>
+</html>
