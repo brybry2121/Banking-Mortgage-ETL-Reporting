@@ -59,7 +59,7 @@ SQL Server OLTP + Excel + XML -> SSIS Pipelines -> Staging (45 rows) -> Validati
    - Package 1: `Load_Stage_OLTP_Data.dtsx` (OLTP staging load)
    - Package 2: Excel & XML staging loads (`Stage_Load_Excel_Source` and `Stage_Load_XML_Data`)
    - Package 3: Consolidation, de-duplication, 6-rule validation (`Final_OLAP_Master`), error CSV output to `/output/errors/`, and `Mortgage_OLAP` warehouse load
-
+ **Note for Recruiters and Hiring Managers:** This README includes a curated selection of screenshots highlighting the most important stages of the project. The complete implementation was documented across 156 screenshots and 113+ development steps, covering SQL Server database design, SSIS ETL development, multi-source data integration, business-rule validation, error handling, data warehouse modeling, SSRS reporting, and production automation. The screenshots below provide a concise end-to-end view of the solution while showcasing the key technical deliverables and business outcomes achieved throughout the project.
 ## Screenshots
 ### Step 13 - Source Tables with Sample Data
 Verification of the normalized OLTP source tables (`Borrower_Details`, `Financial_Details`, `Loan_Details`, and `Property_Details`) populated with sample mortgage records in SQL Server.
